@@ -142,6 +142,7 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -217,7 +218,7 @@
             <div class="step"><div class="stepnum">2</div><div><b>Timer chalta hai</b>
               <p>Har interval ke andar "Main theek hoon" dabao to timer dobara shuru. Na dabao to waqt khatam samjha jata hai.</p></div></div>
             <div class="step"><div class="stepnum">3</div><div><b>Waqt khatam = message khul gaya</b>
-              <p>Trusted person ke naam par message khul jata hai aur email ka tayyar draft mil jata hai (copy ya mailto).</p></div></div>
+              <p>Trusted person ke naam par message khul jata hai aur EmailJS settings hon to email khud chala jata hai, warna tayyar draft (copy ya mailto) milta hai.</p></div></div>
           </div>
         </div>
         <div class="card" style="margin-top:18px">
@@ -360,8 +361,7 @@
 
         <h3 style="margin:22px 0 6px;color:#c9e7ff">✉️ Tayyar email draft</h3>
         <p class="small" style="color:#fcd34d;margin:0 0 10px;line-height:1.65">
-          ⚠️ Sach ye hai: <b>ye email khud nahi gaya.</b> Browser email nahi bhej sakta — asal system mein server bhejega.
-          Yahan wohi draft tayyar hai jo server bhejta. Copy karo, ya mailto se apnay email app mein kholo.
+          EmailJS settings save hon to waqt khatam honay par email <b>khud chala jata hai</b> — neeche Email status log mein dekho gaya ya fail hua. Settings na hon to ye draft hai: copy karo, ya mailto se email app mein kholo.
         </p>
         <textarea id="email-draft" readonly style="min-height:190px"></textarea>
         <div class="btnrow">
@@ -389,10 +389,39 @@
     </div>
   </section>
 
+  <section class="card" id="email-settings" style="margin-top:18px">
+    <h2>✉️ Email Settings — asal email bhejna (EmailJS)</h2>
+    <p class="muted small" style="line-height:1.7">Browser akela email nahi bhej sakta, is liye <b>EmailJS</b> service istemal hoti hai. Neeche apni EmailJS maloomat daalo — ye sirf isi browser ke localStorage mein save hongi. Waqt khatam honay par message <b>khud email ho jaye ga</b> trusted person ko. Settings na hon to purana mailto draft milega.</p>
+    <div class="steps">
+      <div class="step"><div class="stepnum">1</div><div><b>emailjs.com par free account banao</b><p><a href="https://www.emailjs.com" target="_blank" rel="noopener" style="color:var(--teal2)">www.emailjs.com</a> par Sign Up karo (free plan).</p></div></div>
+      <div class="step"><div class="stepnum">2</div><div><b>Gmail service joro</b><p>Dashboard mein <b>Email Services → Add New Service → Gmail</b> chuno, apna Gmail connect karo. Wahan se <b>Service ID</b> milegi.</p></div></div>
+      <div class="step"><div class="stepnum">3</div><div><b>Template banao</b><p><b>Email Templates → Create New Template</b>. To Email mein <code>{{to_email}}</code> likho, subject aur body mein ye variables rakho: <code>{{to_name}}</code>, <code>{{from_name}}</code>, <code>{{message}}</code>. Save karo — <b>Template ID</b> milegi.</p></div></div>
+      <div class="step"><div class="stepnum">4</div><div><b>Public Key copy karo</b><p><b>Account → General</b> mein <b>Public Key</b> milegi. Teenon cheezen (Public Key, Service ID, Template ID) neeche daal kar Save karo, phir <b>Test Email</b> dabao.</p></div></div>
+    </div>
+    <div class="row">
+      <div><label for="cfg-to-email">Trusted person ka email *</label><input id="cfg-to-email" type="email" placeholder="dost@example.com" autocomplete="off"></div>
+      <div><label for="cfg-public-key">EmailJS Public Key *</label><input id="cfg-public-key" type="text" placeholder="Masalan: aBcD1234eFgH" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="cfg-service-id">Service ID *</label><input id="cfg-service-id" type="text" placeholder="Masalan: service_xxxxxxx" autocomplete="off"></div>
+      <div><label for="cfg-template-id">Template ID *</label><input id="cfg-template-id" type="text" placeholder="Masalan: template_xxxxxxx" autocomplete="off"></div>
+    </div>
+    <div class="error" id="cfg-error"></div>
+    <div class="ok" id="cfg-ok"></div>
+    <div class="btnrow">
+      <button class="ghost" id="btn-save-cfg" type="button">💾 Email settings save karo</button>
+      <button class="amberbtn" id="btn-test-email" type="button">✉️ Test Email bhejo</button>
+      <button class="danger" id="btn-clear-cfg" type="button">Settings delete karo</button>
+    </div>
+    <h3 style="margin-top:18px">📨 Email status log</h3>
+    <ul class="log" id="email-log"><li class="muted">Abhi koi email nahi bheja gaya.</li></ul>
+    <p class="small muted" style="line-height:1.7">⚠️ Sach: email tabhi jaye ga jab ye page khula ho aur timer khatam ho, kyunke bhejna browser se hota hai. Page band ho to email nahi jaye ga — asal server system mein ye masla nahi hota. Public Key chhupana zaroori nahi (EmailJS isi liye deta hai), lekin apni IDs kisi aur ko mat do.</p>
+  </section>
+
   <div class="honest">
     <h3>⚠️ Imandaarana hadood (honest limits) — sir ko ye zaroor batana</h3>
     <ul>
-      <li><b>Ye browser-only demo hai.</b> Asal email bhejna server ka kaam hai — yahan email ka tayyar draft milta hai, email khud nahi jata. Jhooti "email bhej diya" wali baat nahi hai.</li>
+      <li><b>Email EmailJS se asal mein jata hai</b> — lekin sirf tab jab tum ne apni EmailJS settings daali hon aur waqt khatam honay par ye page khula ho. Settings na hon to sirf mailto draft milega. Email gaya ya fail hua, status log mein sach likha jata hai.</li>
       <li><b>Auto-release tab hota hai jab page khula ho</b> aur session key memory mein ho. Page band karke dobara kholo to release ke liye password chahiye hoga. Asal system mein server key rakhta hai, is liye ye masla nahi hota.</li>
       <li><b>Website online hai, lekin data isi browser ke localStorage mein hai.</b> Server par kuch save nahi hota. Browser data clear karo ya doosra device/browser kholo to vault nahi milega.</li>
       <li><b>Check-in button wohi daba sakta hai jiskay paas device ho.</b> Asal system mein check-in login / OTP se hota hai.</li>
@@ -574,6 +603,47 @@ function validateSetup(input) {
   return errors;
 }
 
+
+/* ---- EmailJS: asal email bhejna ---- */
+var DMS_EMAIL_CONFIG_KEY = 'dms_email_config_v1';
+function validateEmailConfig(cfg) {
+  var errors = [];
+  cfg = cfg || {};
+  if (!cfg.toEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(cfg.toEmail).trim()))
+    errors.push('Trusted person ka sahi email likho.');
+  if (!cfg.publicKey || String(cfg.publicKey).trim().length < 5)
+    errors.push('EmailJS Public Key likho (emailjs.com > Account > General).');
+  if (!cfg.serviceId || String(cfg.serviceId).trim().length < 3)
+    errors.push('Service ID likho (Email Services se milegi).');
+  if (!cfg.templateId || String(cfg.templateId).trim().length < 3)
+    errors.push('Template ID likho (Email Templates se milegi).');
+  return errors;
+}
+function isEmailConfigured(cfg) { return validateEmailConfig(cfg).length === 0; }
+function buildEmailJsParams(opts) {
+  return {
+    to_email: opts.toEmail,
+    to_name: opts.trustedName || '',
+    from_name: opts.ownerName || DMS_OWNER,
+    message: opts.message || '',
+    subject: 'Digital Wasiyat — ' + (opts.ownerName || DMS_OWNER) + ' ka paigham'
+  };
+}
+async function sendEmailViaEmailJs(cfg, params, emailjsLib) {
+  var errors = validateEmailConfig(cfg);
+  if (errors.length) return { ok: false, error: errors.join(' ') };
+  var lib = emailjsLib || (typeof emailjs !== 'undefined' ? emailjs : null);
+  if (!lib || typeof lib.send !== 'function')
+    return { ok: false, error: 'EmailJS library load nahi hui — internet check karo.' };
+  try {
+    if (typeof lib.init === 'function') lib.init({ publicKey: String(cfg.publicKey).trim() });
+    var res = await lib.send(String(cfg.serviceId).trim(), String(cfg.templateId).trim(), params);
+    return { ok: true, status: res && res.status, text: res && res.text };
+  } catch (e) {
+    return { ok: false, error: (e && (e.text || e.message)) || String(e) };
+  }
+}
+
 /* ---- Password ki taqat (simple andaza) ---- */
 function passwordStrength(pw) {
   var score = 0;
@@ -596,6 +666,7 @@ var record = null;        // localStorage se aya vault record
 var sessionKey = null;    // decryption key, SIRF memory mein (kabhi save nahi)
 var releasedMessage = null;
 var expiryHandled = false;
+var expiryEmailAttempted = false;
 var tickTimer = null;
 
 function $(id) { return document.getElementById(id); }
@@ -753,6 +824,10 @@ function showReleased() {
     'To: ' + (draft.to || '(email nahi diya gaya)') + '\n' +
     'Subject: ' + draft.subject + '\n\n' + draft.body;
   $('btn-mailto').href = draft.mailto;
+  if (!expiryEmailAttempted) {
+    expiryEmailAttempted = true;
+    sendReleasedEmail('expiry');
+  }
 }
 
 /* ============================================================
@@ -809,6 +884,7 @@ $('btn-create').addEventListener('click', async function () {
     sessionKey = encrypted.key;      // sirf memory mein
     releasedMessage = null;
     expiryHandled = false;
+    expiryEmailAttempted = false;
     saveRecord();
     addLog('🟢 Switch ON hua — trusted person: ' + record.trustedName + ', interval: ' + record.intervalLabel + '.');
     $('in-password').value = ''; $('in-confirm').value = ''; $('in-message').value = '';
@@ -927,6 +1003,7 @@ function wipeVault(logMsg) {
   sessionKey = null;
   releasedMessage = null;
   expiryHandled = false;
+    expiryEmailAttempted = false;
   addLog(logMsg);
   render();
 }
@@ -966,6 +1043,7 @@ $('btn-rearm').addEventListener('click', async function () {
     sessionKey = result.key;
     releasedMessage = null;
     expiryHandled = false;
+    expiryEmailAttempted = false;
     record = applyCheckIn(record, Date.now());
     saveRecord();
     showError('rearm-error', '');
@@ -987,8 +1065,100 @@ $('btn-wipe-expired').addEventListener('click', function () {
   }
 });
 
+
+/* ---- EmailJS settings + asal email ---- */
+var emailLogItems = [];
+function loadEmailConfig() {
+  try { return JSON.parse(localStorage.getItem(DMS_EMAIL_CONFIG_KEY) || 'null'); }
+  catch (e) { return null; }
+}
+function fillEmailConfig() {
+  var cfg = loadEmailConfig();
+  if (!cfg) return;
+  $('cfg-to-email').value = cfg.toEmail || '';
+  $('cfg-public-key').value = cfg.publicKey || '';
+  $('cfg-service-id').value = cfg.serviceId || '';
+  $('cfg-template-id').value = cfg.templateId || '';
+}
+function readEmailConfigFromForm() {
+  return {
+    toEmail: $('cfg-to-email').value.trim(),
+    publicKey: $('cfg-public-key').value.trim(),
+    serviceId: $('cfg-service-id').value.trim(),
+    templateId: $('cfg-template-id').value.trim()
+  };
+}
+function emailStatus(msg) {
+  emailLogItems.unshift({ t: Date.now(), msg: msg });
+  $('email-log').innerHTML = emailLogItems.map(function (i) {
+    return '<li><span class="t">' + fmtTime(i.t) + '</span><span>' + escapeHtml(i.msg) + '</span></li>';
+  }).join('');
+  addLog('✉️ ' + msg);
+}
+async function sendReleasedEmail(reason) {
+  var cfg = loadEmailConfig();
+  var toEmail = (cfg && cfg.toEmail) || (record && record.trustedEmail) || '';
+  if (!isEmailConfigured(cfg)) {
+    emailStatus('Email nahi gaya — EmailJS settings save nahi hain. Neeche draft/mailto istemal karo.');
+    return { ok: false };
+  }
+  if (record && record.emailSentFor === record.expiresAt && reason === 'expiry') {
+    emailStatus('Email pehlay hi bheja ja chuka hai is expiry ke liye — dobara nahi bheja.');
+    return { ok: true, duplicate: true };
+  }
+  var params = buildEmailJsParams({
+    toEmail: toEmail, trustedName: record ? record.trustedName : '',
+    ownerName: record ? record.owner : DMS_OWNER, message: releasedMessage || ''
+  });
+  emailStatus('Email bheja ja raha hai ' + toEmail + ' ko…');
+  var result = await sendEmailViaEmailJs(cfg, params);
+  if (result.ok) {
+    emailStatus('✅ Email chala gaya ' + toEmail + ' ko (EmailJS status ' + (result.status || 200) + ').');
+    if (record && reason === 'expiry') { record.emailSentFor = record.expiresAt; saveRecord(); }
+    toast('Email chala gaya trusted person ko!');
+  } else {
+    emailStatus('❌ Email FAIL hua: ' + result.error + ' — settings check karo, draft/mailto istemal karo.');
+    toast('Email fail hua — status log dekho.');
+  }
+  return result;
+}
+$('btn-save-cfg').addEventListener('click', function () {
+  var cfg = readEmailConfigFromForm();
+  var errors = validateEmailConfig(cfg);
+  if (errors.length) { showError('cfg-error', errors.join(' ')); $('cfg-ok').style.display='none'; return; }
+  showError('cfg-error', '');
+  localStorage.setItem(DMS_EMAIL_CONFIG_KEY, JSON.stringify(cfg));
+  var ok = $('cfg-ok');
+  ok.textContent = '✅ Email settings save ho gayin. Ab Test Email dabao taake pata chalay sab theek hai.';
+  ok.style.display = 'block';
+  emailStatus('Email settings save huin (' + cfg.toEmail + ').');
+});
+$('btn-clear-cfg').addEventListener('click', function () {
+  localStorage.removeItem(DMS_EMAIL_CONFIG_KEY);
+  ['cfg-to-email','cfg-public-key','cfg-service-id','cfg-template-id'].forEach(function(id){ $(id).value=''; });
+  emailStatus('Email settings delete kar di gayin — ab sirf draft/mailto milega.');
+});
+$('btn-test-email').addEventListener('click', async function () {
+  var cfg = readEmailConfigFromForm();
+  var errors = validateEmailConfig(cfg);
+  if (errors.length) { showError('cfg-error', errors.join(' ')); return; }
+  showError('cfg-error', '');
+  localStorage.setItem(DMS_EMAIL_CONFIG_KEY, JSON.stringify(cfg));
+  this.disabled = true; this.textContent = 'Test email ja raha hai…';
+  var params = buildEmailJsParams({
+    toEmail: cfg.toEmail, trustedName: record ? record.trustedName : 'Dost',
+    ownerName: DMS_OWNER,
+    message: 'Ye Dead Man\'s Switch ka TEST email hai. Agar ye mila hai to EmailJS settings theek hain — waqt khatam honay par asal message isi email par jaye ga. — Usman Akbar (24MDBCS675)'
+  });
+  var result = await sendEmailViaEmailJs(cfg, params);
+  if (result.ok) emailStatus('✅ Test email chala gaya ' + cfg.toEmail + ' ko. Inbox/spam check karo.');
+  else emailStatus('❌ Test email FAIL hua: ' + result.error);
+  this.disabled = false; this.textContent = '✉️ Test Email bhejo';
+});
+
 /* ---- Shuru ---- */
 record = loadRecord();
+fillEmailConfig();
 render();
 </script>
 </body>
