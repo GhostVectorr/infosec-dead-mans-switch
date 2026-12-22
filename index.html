@@ -153,6 +153,13 @@
     box-shadow:0 14px 34px rgba(0,0,0,.5);max-width:92vw;text-align:center;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .heartbeat-bars{display:flex;align-items:flex-end;gap:5px;height:110px;border-bottom:1px solid var(--line);padding-top:8px}
+  .heartbeat-bar{flex:1;min-width:8px;border-radius:5px 5px 0 0;background:var(--teal)}
+  .heartbeat-bar.grace{background:var(--amber)} .heartbeat-bar.late{background:var(--red)}
+  .heartbeat-bar.start{background:#3b82f6}
+  .person-card{background:#081a30;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;line-height:1.7;white-space:pre-wrap}
+  .person-card b{color:#99f6e4}
+  .notifybox{margin-top:16px;border:1px solid rgba(45,212,191,.45);background:rgba(20,184,166,.08);border-radius:12px;padding:14px 16px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
@@ -208,8 +215,15 @@
           </div>
         </div>
 
-        <label for="in-message">Secret message / wasiyat *</label>
+        <label for="in-message">Secret message / wasiyat — sab ke liye aam (common) message *</label>
         <textarea id="in-message" placeholder="Yahan woh message likho jo waqt khatam honay par khulay ga..."></textarea>
+        <p class="small muted" style="margin:14px 0 0;line-height:1.6"><b>Har banday ke liye alag message (optional):</b> neeche har trusted person ke liye usi ka khaas message likh saktay ho. Jiskay liye alag message hoga, release/email par usay <b>wohi alag message</b> milega; jiska khana khaali hoga, usay upar wala aam message milega. Ye alag messages bhi aam message ke saath <b>usi ek encrypted bundle</b> mein band hotay hain — plain kahin save nahi hotay.</p>
+        <label for="in-message1">Trusted person 1 ke liye alag message (optional)</label>
+        <textarea id="in-message1" placeholder="Sirf pehlay banday ke liye khaas baat..."></textarea>
+        <label for="in-message2">Trusted person 2 ke liye alag message (optional)</label>
+        <textarea id="in-message2" placeholder="Sirf doosray banday ke liye khaas baat..."></textarea>
+        <label for="in-message3">Trusted person 3 ke liye alag message (optional)</label>
+        <textarea id="in-message3" placeholder="Sirf teesray banday ke liye khaas baat..."></textarea>
 
         <label for="in-interval">Check-in interval — kitnay waqt mein "Main theek hoon" dabana hai? *</label>
         <select id="in-interval">
@@ -319,6 +333,14 @@
         </div>
         <button class="checkin" id="btn-checkin" type="button">✅ Main theek hoon — Check-in</button>
         <p class="small muted" style="text-align:center;margin:10px 0 0">Check-in dabate hi timer dobara poora interval se shuru ho jaye ga.</p>
+        <div class="notifybox">
+          <h3 style="margin:0 0 6px">🔔 Check-in reminder notifications</h3>
+          <p class="small muted" style="margin:0;line-height:1.65">Browser notification deadline se pehlay, grace shuru honay par, aur release se pehlay ayegi — taake check-in bhool na jao. Pehlay browser se permission leni hogi. <b>Hadd:</b> notification tabhi ayegi jab ye page khula ho (ye push/SMS nahi hai); permission na do to page ke andar toast aur log mein reminder phir bhi ayega.</p>
+          <div class="btnrow">
+            <button class="ghost" id="btn-notify" type="button">🔔 Reminder notifications ON karo</button>
+          </div>
+          <p class="small muted" id="notify-status" style="margin:10px 0 0">Notification haalat: abhi check nahi hui.</p>
+        </div>
         <div class="btnrow">
           <button class="ghost" id="btn-show-secret" type="button">🔑 Secret dekho / edit karo</button>
           <button class="amberbtn" id="btn-lock-session" type="button">Session lock karo</button>
@@ -350,8 +372,14 @@
             <button class="ghost" id="btn-cancel-view" type="button">Band karo</button>
           </div>
           <div id="edit-box" class="hidden">
-            <label for="edit-message">Secret message (edit karke save kar saktay ho)</label>
+            <label for="edit-message">Secret message — sab ke liye aam (common) message</label>
             <textarea id="edit-message"></textarea>
+            <label for="edit-message1">Trusted person 1 ke liye alag message (khaali = aam message milega)</label>
+            <textarea id="edit-message1"></textarea>
+            <label for="edit-message2">Trusted person 2 ke liye alag message (khaali = aam message milega)</label>
+            <textarea id="edit-message2"></textarea>
+            <label for="edit-message3">Trusted person 3 ke liye alag message (khaali = aam message milega)</label>
+            <textarea id="edit-message3"></textarea>
             <div class="row">
               <div>
                 <label for="edit-name">Trusted person 1 ka naam</label>
@@ -430,6 +458,12 @@
           <p class="small muted" style="margin:10px 0 0">Naam aur email plain metadata hain (draft ke liye). Secret message hamesha encrypted hai.</p>
         </div>
         <div class="card" style="margin-top:18px">
+          <h3>💓 Heartbeat history — check-in chart</h3>
+          <p class="small muted" style="margin:0 0 10px;line-height:1.65">Har bar ek check-in hai; bar ki unchai pichlay check-in se guzra waqt hai. <span style="color:var(--teal2)">Teal = waqt par</span>, <span style="color:#fcd34d">peela = grace mein</span>, <span style="color:#fda4af">laal = bohat dair</span>, neela = switch ON. Sirf waqt (timestamp) save hota hai, message nahi.</p>
+          <div id="heartbeat-chart"><p class="small muted">Abhi heartbeat data nahi hai.</p></div>
+          <p class="small muted" id="heartbeat-summary" style="margin:10px 0 0;line-height:1.65"></p>
+        </div>
+        <div class="card" style="margin-top:18px">
           <h3>📋 Activity log</h3>
           <ul class="log" id="log-list"></ul>
         </div>
@@ -459,11 +493,14 @@
 
       <div id="release-open" class="hidden">
         <div class="messagebox" id="released-message"></div>
+        <div id="released-per-person"></div>
 
-        <h3 style="margin:22px 0 6px;color:#c9e7ff">✉️ Tayyar email draft</h3>
+        <h3 style="margin:22px 0 6px;color:#c9e7ff">✉️ Tayyar email draft — har banday ka alag</h3>
         <p class="small" style="color:#fcd34d;margin:0 0 10px;line-height:1.65">
-          EmailJS settings save hon to waqt khatam honay par email <b>khud chala jata hai</b> — neeche Email status log mein dekho gaya ya fail hua. Settings na hon to ye draft hai: copy karo, ya mailto se email app mein kholo.
+          EmailJS settings save hon to waqt khatam honay par har banday ko <b>usi ka apna message</b> khud email ho jata hai — neeche Email status log mein dekho gaya ya fail hua. Settings na hon to neeche banda chuno: draft sirf <b>usi ek banday</b> ko address hoga aur us mein sirf usi ka message hoga, doosray ka nahi.
         </p>
+        <label for="draft-person">Draft kis trusted person ke liye?</label>
+        <select id="draft-person"></select>
         <textarea id="email-draft" readonly style="min-height:190px"></textarea>
         <div class="btnrow">
           <button class="ghost" id="btn-copy-draft" type="button">📋 Draft copy karo</button>
@@ -573,6 +610,9 @@
       <li><b>Check-in button wohi daba sakta hai jiskay paas device ho.</b> Asal system mein check-in login / OTP se hota hai.</li>
       <li><b>Password bhool gaye to message gaya.</b> Koi recovery, koi backdoor nahi — AES-GCM ghalat password par hamesha fail hota hai.</li>
       <li><b>Grace period warning sirf is page / server status par dikhti hai</b> — owner ko alag se warning email/SMS nahi jata. Grace mein check-in ya emergency cancel na ho to release ho jayega.</li>
+      <li><b>Reminder notifications sirf page khula honay par aati hain</b> aur browser permission lazmi hai — ye push notification, SMS ya email nahi hai. Page band ho to reminder nahi ayega; server mode mein bhi owner ko alag warning nahi jati.</li>
+      <li><b>Har banday ka alag message browser/EmailJS mode mein jata hai.</b> Server (Cloudflare Worker) par abhi sirf aam (common) message sync hota hai, is liye server se email jaye to sab ko aam message milega — alag messages ke liye server update/deploy alag se chahiye hoga.</li>
+      <li><b>Heartbeat history mein sirf check-in ke waqt (timestamps) plain save hain</b> — isi browser mein, zyada se zyada aakhri 50. Is se pata chalta hai banda kab kab active tha, lekin koi message is mein nahi hota.</li>
       <li><b>Emergency cancel code bhool gaye to woh rasta band hai</b> — code ka sirf hash save hai, asal code wapas nahi mil sakta. Password se check-in/delete phir bhi ho sakta hai. Aur jo email ja chuka ho, cancel usay wapas nahi la sakta.</li>
     </ul>
   </div>
@@ -600,6 +640,8 @@ var DMS_OWNER = 'Usman Akbar';
 var DMS_MAX_TRUSTED = 3;                  // zyada se zyada 3 trusted persons
 var DMS_MAX_GRACE_MS = 30 * 86400000;     // grace zyada se zyada 30 din
 var DMS_EMERGENCY_ITERATIONS = 150000;    // emergency code hash ke PBKDF2 rounds
+var DMS_MAX_HEARTBEAT = 50;               // aakhri 50 check-in yaad rakho
+var DMS_BUNDLE_VERSION = 2;               // encrypted message bundle ka version
 
 /* ---- Base64 madadgar functions (bytes <-> text, storage ke liye) ---- */
 function bytesToBase64(bytes) {
@@ -762,6 +804,10 @@ function createRecord(opts) {
     lastCheckIn: opts.now,
     expiresAt: opts.now + opts.intervalMs,          // check-in deadline
     releaseAt: opts.now + opts.intervalMs + graceMs, // grace ke baad release
+    checkInHistory: [opts.now],              // heartbeat: switch ON bhi pehla point hai
+    reminderSent: [],                        // is cycle mein konse reminders ja chukay
+    perPersonMessageCount: Math.max(0, Math.min(DMS_MAX_TRUSTED,
+      Number(opts.perPersonMessageCount) || 0)), // sirf ginti metadata hai, message nahi
     salt: opts.encrypted.salt,
     iv: opts.encrypted.iv,
     ciphertext: opts.encrypted.ciphertext,
@@ -781,6 +827,8 @@ function applyCheckIn(record, now) {
   next.releaseAt = next.expiresAt + normalizeGraceMs(record.graceMs);
   delete next.graceWarnedFor;   // nayi deadline par warning dobara ayegi
   delete next.cancelledAt;      // check-in/re-arm cancel ko khatam karta hai
+  next.checkInHistory = appendCheckInHistory(getCheckInHistory(record), now);
+  next.reminderSent = [];       // naye cycle ke reminders dobara ayenge
   return next;
 }
 
@@ -852,6 +900,216 @@ function buildEmailDraft(opts) {
   return { to: emails.join(', '), toList: emails, subject: subject, body: body, mailto: mailto };
 }
 
+
+/* ---- Har banday ke liye alag message (encrypted bundle) ----
+   Plaintext ya to purani tarah sirf aam message hai, ya JSON bundle:
+   {v:2, common:"sab ke liye", perPerson:["Amir ka", null, "Bhai ka"]}
+   Ye poora bundle AES-GCM se encrypt hota hai — alag messages bhi plain
+   kahin save nahi hotay. Khaali khana = us banday ko aam message milega. */
+function normalizePersonMessages(personMessages) {
+  var list = Array.isArray(personMessages) ? personMessages : [];
+  var out = [];
+  for (var i = 0; i < DMS_MAX_TRUSTED; i++) {
+    var m = list[i];
+    if (m && typeof m === 'object') m = m.message;
+    m = String(m || '').trim();
+    out.push(m ? m : null);
+  }
+  return out;
+}
+function countPersonMessages(personMessages) {
+  return normalizePersonMessages(personMessages).filter(Boolean).length;
+}
+function buildMessageBundle(commonMessage, personMessages) {
+  var common = String(commonMessage || '');
+  var per = normalizePersonMessages(personMessages);
+  if (!per.filter(Boolean).length) return common; // alag message nahi = purana format
+  return JSON.stringify({ v: DMS_BUNDLE_VERSION, common: common, perPerson: per });
+}
+function parseMessageBundle(text, persons) {
+  var list = normalizeTrustedPersons(persons);
+  var common = String(text || '');
+  var per = [null, null, null];
+  var isBundle = false;
+  try {
+    var obj = JSON.parse(common);
+    if (obj && obj.v === DMS_BUNDLE_VERSION && typeof obj.common === 'string') {
+      isBundle = true;
+      common = obj.common;
+      per = normalizePersonMessages(obj.perPerson);
+    }
+  } catch (e) { /* purana plain message hai — wohi aam message hai */ }
+  var count = Math.max(list.length, per.filter(Boolean).length ? DMS_MAX_TRUSTED : 0);
+  var perPerson = [];
+  for (var i = 0; i < count; i++) {
+    var person = list[i] || { name: 'Trusted person ' + (i + 1), email: '' };
+    perPerson.push({
+      name: person.name, email: person.email,
+      ownMessage: per[i] || '',
+      hasOwn: !!per[i],
+      message: per[i] || common
+    });
+  }
+  return { common: common, perPerson: perPerson, isBundle: isBundle,
+    personMessageCount: per.filter(Boolean).length };
+}
+function messageForPerson(text, persons, index) {
+  var bundle = parseMessageBundle(text, persons);
+  var entry = bundle.perPerson[index];
+  return entry ? entry.message : bundle.common;
+}
+/* Har banday ka apna alag draft — sirf usi ko address, sirf usi ka message.
+   Doosray banday ka message is draft mein nahi aata (privacy). */
+function buildPersonEmailDrafts(opts) {
+  var persons = normalizeTrustedPersons(opts.trustedPersons, opts.trustedName, opts.trustedEmail);
+  var bundle = parseMessageBundle(opts.message, persons);
+  return persons.map(function (person, i) {
+    var entry = bundle.perPerson[i] || { message: bundle.common, hasOwn: false };
+    var draft = buildEmailDraft({
+      trustedPersons: [person], message: entry.message, ownerName: opts.ownerName
+    });
+    draft.name = person.name; draft.email = person.email;
+    draft.message = entry.message; draft.hasOwn = entry.hasOwn;
+    return draft;
+  });
+}
+
+/* ---- Heartbeat history: check-in kab kab hua ---- */
+function normalizeCheckInHistory(list) {
+  var seen = {}, out = [];
+  (Array.isArray(list) ? list : []).forEach(function (t) {
+    t = Number(t);
+    if (isFinite(t) && t > 0 && !seen[t]) { seen[t] = true; out.push(t); }
+  });
+  out.sort(function (a, b) { return a - b; });
+  return out.slice(-DMS_MAX_HEARTBEAT);
+}
+function getCheckInHistory(record) {
+  if (!record) return [];
+  if (Array.isArray(record.checkInHistory) && record.checkInHistory.length)
+    return normalizeCheckInHistory(record.checkInHistory);
+  /* Purana record: history field hai hi nahi — createdAt/lastCheckIn se banao */
+  return normalizeCheckInHistory([record.createdAt, record.lastCheckIn]);
+}
+function appendCheckInHistory(history, now) {
+  return normalizeCheckInHistory(normalizeCheckInHistory(history).concat([now]));
+}
+/* Chart ke liye hisaab: har check-in ka pichlay se faasla (gap) aur haalat.
+   gap <= interval = waqt par; interval < gap <= interval+grace = grace mein;
+   us se zyada = bohat dair (message release ho chuka hota). */
+function summarizeHeartbeat(recordOrHistory, intervalMs, graceMs, now) {
+  var history, interval, grace;
+  if (Array.isArray(recordOrHistory)) {
+    history = normalizeCheckInHistory(recordOrHistory);
+    interval = Number(intervalMs) || 0; grace = normalizeGraceMs(graceMs);
+  } else {
+    history = getCheckInHistory(recordOrHistory);
+    interval = Number(recordOrHistory && recordOrHistory.intervalMs) || 0;
+    grace = normalizeGraceMs(recordOrHistory && recordOrHistory.graceMs);
+  }
+  var points = history.map(function (t, i) {
+    if (i === 0) return { t: t, gapMs: 0, status: 'start' };
+    var gap = t - history[i - 1];
+    var status = gap <= interval ? 'on-time'
+      : (gap <= interval + grace ? 'grace' : 'late');
+    return { t: t, gapMs: gap, status: status };
+  });
+  var gaps = points.slice(1).map(function (x) { return x.gapMs; });
+  var sum = gaps.reduce(function (a, b) { return a + b; }, 0);
+  return {
+    history: history, points: points, total: history.length,
+    onTime: points.filter(function (x) { return x.status === 'on-time'; }).length,
+    inGrace: points.filter(function (x) { return x.status === 'grace'; }).length,
+    late: points.filter(function (x) { return x.status === 'late'; }).length,
+    longestGapMs: gaps.length ? Math.max.apply(null, gaps) : 0,
+    averageGapMs: gaps.length ? Math.round(sum / gaps.length) : 0,
+    lastCheckIn: history.length ? history[history.length - 1] : null,
+    sinceLastMs: (history.length && now) ? Math.max(0, now - history[history.length - 1]) : 0
+  };
+}
+
+/* ---- Check-in reminder notifications (Notification API) ----
+   Reminder kab aye, ye hisaab yahan hai (test ho sakta hai); asal
+   notification bhejna UI ka kaam hai. Har cycle mein har reminder sirf
+   ek dafa — key mein deadline shamil hai, check-in par list saaf ho jati hai. */
+function reminderLeadMs(intervalMs) {
+  var n = Number(intervalMs) || 0;
+  if (n <= 60000) return 10000;        // demo 30 sec: 10 second pehlay
+  if (n <= 300000) return 30000;       // 2 minute: 30 second pehlay
+  if (n <= 3600000) return 300000;     // 1 ghanta: 5 minute pehlay
+  if (n <= 86400000) return 3600000;   // 1 din: 1 ghanta pehlay
+  return 86400000;                     // zyada: 1 din pehlay
+}
+function graceReminderLeadMs(graceMs) {
+  var g = normalizeGraceMs(graceMs);
+  if (!g) return 0;
+  if (g <= 120000) return Math.floor(g / 2); // demo grace 10 sec: 5 second pehlay
+  if (g <= 3600000) return 60000;
+  return 3600000;
+}
+function getDueReminders(record, now) {
+  if (!record || record.cancelledAt) return [];
+  var status = getStatus(record, now);
+  if (status.state === 'expired' || status.state === 'cancelled') return [];
+  var sent = {};
+  (Array.isArray(record.reminderSent) ? record.reminderSent : [])
+    .forEach(function (k) { sent[k] = true; });
+  var candidates = [];
+  var lead = reminderLeadMs(record.intervalMs);
+  candidates.push({
+    kind: 'deadline-soon', dueAt: record.expiresAt - lead,
+    active: status.state === 'active' && now >= record.expiresAt - lead,
+    title: '⏰ Check-in ka waqt qareeb hai',
+    body: 'Dead Man\'s Switch: sirf ' + formatRemaining(record.expiresAt - now) +
+      ' baqi hai. "Main theek hoon" check-in kar do, warna grace period shuru ho jayega.'
+  });
+  if (normalizeGraceMs(record.graceMs) > 0) {
+    candidates.push({
+      kind: 'grace-start', dueAt: record.expiresAt,
+      active: status.state === 'grace',
+      title: '⚠️ Grace period shuru ho gaya hai',
+      body: 'Check-in deadline guzar gayi hai. Grace mein ' +
+        formatRemaining(status.graceRemainingMs) +
+        ' baqi hai — abhi check-in karo, warna message release ho jayega.'
+    });
+    var gLead = graceReminderLeadMs(record.graceMs);
+    candidates.push({
+      kind: 'release-soon', dueAt: status.releaseAt - gLead,
+      active: status.state === 'grace' && now >= status.releaseAt - gLead,
+      title: '🚨 Message release honay wala hai',
+      body: 'Grace period khatam honay mein sirf ' +
+        formatRemaining(status.graceRemainingMs) +
+        ' baqi hai. Abhi check-in ya emergency cancel karo.'
+    });
+  }
+  return candidates.filter(function (c) {
+    c.key = c.kind + ':' + record.expiresAt;
+    return c.active && !sent[c.key];
+  }).map(function (c) {
+    return { kind: c.kind, key: c.key, dueAt: c.dueAt, title: c.title, body: c.body };
+  });
+}
+function markReminderSent(record, reminderOrKey) {
+  var key = typeof reminderOrKey === 'string' ? reminderOrKey : reminderOrKey.key;
+  var next = {};
+  for (var k in record) next[k] = record[k];
+  var sent = (Array.isArray(record.reminderSent) ? record.reminderSent.slice() : []);
+  if (sent.indexOf(key) === -1) sent.push(key);
+  next.reminderSent = sent.slice(-12);
+  return next;
+}
+/* Browser notification ki haalat ko simple alfaaz mein (UI + tests) */
+function notificationState(hasApi, permission) {
+  if (!hasApi) return { supported: false, permission: 'unsupported', canNotify: false,
+    label: 'Is browser mein Notification API nahi hai — reminder sirf page ke andar toast/log mein ayega.' };
+  if (permission === 'granted') return { supported: true, permission: permission, canNotify: true,
+    label: 'Notifications ON hain — deadline se pehlay, grace par aur release se pehlay browser notification ayegi (page khula ho to).' };
+  if (permission === 'denied') return { supported: true, permission: permission, canNotify: false,
+    label: 'Browser ne notifications BLOCK ki hui hain. Address bar ke paas site settings se allow karo; tab tak reminder page ke andar toast/log mein ayega.' };
+  return { supported: true, permission: permission || 'default', canNotify: false,
+    label: 'Notifications abhi ON nahi hain — button dabao aur browser mein Allow karo.' };
+}
+
 /* ---- Setup ki jaanch ---- */
 function validateSetup(input) {
   var errors = [];
@@ -883,6 +1141,21 @@ function validateSetup(input) {
   });
   if (!input.message || input.message.trim().length < 5)
     errors.push('Secret message likho (kam az kam 5 characters).');
+  var rawPersonMessages = Array.isArray(input.personMessages) ? input.personMessages
+    : (rawPersons || []).map(function (x) { return x && x.message; });
+  if (rawPersonMessages.length > DMS_MAX_TRUSTED)
+    errors.push('Alag messages zyada se zyada 3 bandon ke liye ho saktay hain.');
+  normalizePersonMessages(rawPersonMessages).forEach(function (msg, idx) {
+    if (!msg) return;
+    var slot = rawPersons && rawPersons[idx];
+    var slotFilled = slot && (String(slot.name || '').trim() || String(slot.email || '').trim());
+    if (rawPersons && !slotFilled)
+      errors.push('Trusted person ' + (idx + 1) + ' ka naam likho, warna us ka alag message hata do.');
+    if (msg.length < 5)
+      errors.push('Trusted person ' + (idx + 1) + ' ka alag message kam az kam 5 characters ka rakho, ya khaali chhor do.');
+    if (msg.length > 5000)
+      errors.push('Trusted person ' + (idx + 1) + ' ka alag message bohat lamba hai (zyada se zyada 5000 characters).');
+  });
   if (!input.intervalMs || input.intervalMs <= 0)
     errors.push('Check-in interval chuno.');
   if (input.graceMs !== undefined && input.graceMs !== null && input.graceMs !== '' &&
@@ -959,6 +1232,7 @@ async function sendEmailToAllViaEmailJs(cfg, recipients, baseParams, emailjsLib,
     for (var k in (baseParams || {})) params[k] = baseParams[k];
     params.to_email = person.email;
     if (person.name) params.to_name = person.name;
+    if (person.message) params.message = person.message; // har banday ko usi ka message
     var oneCfg = {};
     for (var c in (cfg || {})) oneCfg[c] = cfg[c];
     oneCfg.toEmail = person.email;
@@ -1102,14 +1376,84 @@ function renderActiveMeta() {
     }).join(', ')) + '<br>' +
     '<b>graceMs:</b> ' + normalizeGraceMs(record.graceMs) + '<br>' +
     '<b>emergencyCancel:</b> ' + (record.emergencyCancelHash ? 'ON (sirf PBKDF2 hash save hai)' : 'OFF') + '<br>' +
+    '<b>alagMessages:</b> ' + (record.perPersonMessageCount || 0) +
+      ' bandon ke liye (encrypted bundle ke andar, plain nahi)<br>' +
+    '<b>heartbeatCheckIns:</b> ' + getCheckInHistory(record).length + ' (sirf timestamps)<br>' +
     '<b>salt:</b> ' + record.salt + '<br>' +
     '<b>iv:</b> ' + record.iv + '<br>' +
     '<b>iterations:</b> ' + record.iterations + '<br>' +
     '<b>ciphertext:</b> ' + record.ciphertext.slice(0, 90) + (record.ciphertext.length > 90 ? '…' : '');
+  renderHeartbeat();
+  renderNotifyStatus();
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/* ---- Heartbeat chart (check-in history) ---- */
+function renderHeartbeat() {
+  var chart = $('heartbeat-chart'), summary = $('heartbeat-summary');
+  if (!chart || !record) return;
+  var hb = summarizeHeartbeat(record, null, null, Date.now());
+  var points = hb.points.slice(-14); // aakhri 14 check-in dikhao
+  if (!points.length) {
+    chart.innerHTML = '<p class="small muted">Abhi heartbeat data nahi hai.</p>';
+    summary.textContent = '';
+    return;
+  }
+  var cap = Math.max(record.intervalMs * 1.5, hb.longestGapMs, 1000);
+  chart.innerHTML = '<div class="heartbeat-bars" role="img" aria-label="Check-in heartbeat chart">' +
+    points.map(function (pt) {
+      var h = pt.status === 'start' ? 14
+        : Math.max(8, Math.min(100, Math.round(pt.gapMs / cap * 100)));
+      var label = pt.status === 'start'
+        ? 'Switch ON — ' + fmtTime(pt.t)
+        : 'Check-in ' + fmtTime(pt.t) + ' — pichlay se faasla ' +
+          formatRemaining(pt.gapMs) + ' (' +
+          (pt.status === 'on-time' ? 'waqt par' : pt.status === 'grace' ? 'grace mein' : 'bohat dair') + ')';
+      return '<div class="heartbeat-bar ' + pt.status + '" style="height:' + h +
+        '%" title="' + escapeHtml(label) + '"></div>';
+    }).join('') + '</div>';
+  summary.textContent = 'Kul check-in points: ' + hb.total +
+    ' · waqt par: ' + hb.onTime + ' · grace mein: ' + hb.inGrace +
+    ' · bohat dair: ' + hb.late +
+    (hb.longestGapMs ? ' · sab se lamba faasla: ' + formatRemaining(hb.longestGapMs) : '') +
+    (hb.averageGapMs ? ' · ausat faasla: ' + formatRemaining(hb.averageGapMs) : '') + '.';
+}
+
+/* ---- Reminder notifications (Notification API) ---- */
+function renderNotifyStatus() {
+  var el = $('notify-status');
+  if (!el) return;
+  var hasApi = typeof Notification !== 'undefined';
+  var state = notificationState(hasApi, hasApi ? Notification.permission : 'unsupported');
+  el.textContent = 'Notification haalat: ' + state.label;
+  var btn = $('btn-notify');
+  if (btn) btn.textContent = state.canNotify
+    ? '🔔 Notifications ON hain — test reminder bhejo'
+    : '🔔 Reminder notifications ON karo';
+}
+function fireReminder(reminder) {
+  addLog('🔔 Reminder: ' + reminder.title + ' — ' + reminder.body);
+  toast(reminder.title + ' — ' + reminder.body);
+  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    try {
+      var n = new Notification(reminder.title, {
+        body: reminder.body, tag: 'dms-' + reminder.key,
+        requireInteraction: reminder.kind !== 'deadline-soon'
+      });
+      n.onclick = function () { window.focus(); n.close(); };
+    } catch (e) { /* kuch browser page se Notification nahi bananay detay — toast/log phir bhi gaya */ }
+  }
+}
+function checkReminders() {
+  if (!record) return;
+  getDueReminders(record, Date.now()).forEach(function (reminder) {
+    record = markReminderSent(record, reminder);
+    saveRecord();
+    fireReminder(reminder);
   });
 }
 
@@ -1141,6 +1485,7 @@ function tick() {
         formatRemaining(status.graceRemainingMs) + ' baqi hai.');
     }
   }
+  checkReminders();
   $('countdown-text').textContent = formatRemaining(status.remainingMs);
   $('countdown-label').textContent = inGrace ? '⚠️ grace period — release mein baqi' : 'baqi waqt';
   $('btn-checkin').textContent = inGrace
@@ -1176,21 +1521,38 @@ async function handleExpiry() {
   $('release-open').classList.add('hidden');
   $('release-locked').classList.remove('hidden');
 }
-function showReleased() {
-  $('release-locked').classList.add('hidden');
-  $('release-open').classList.remove('hidden');
-  $('released-message').textContent = releasedMessage;
-  var draft = buildEmailDraft({
-    trustedName: record.trustedName,
-    trustedEmail: record.trustedEmail,
+function renderDraftForSelected() {
+  var drafts = buildPersonEmailDrafts({
     trustedPersons: getTrustedPersons(record),
-    message: releasedMessage,
-    ownerName: record.owner
+    message: releasedMessage, ownerName: record.owner
   });
+  var idx = Math.min(Number($('draft-person').value) || 0, drafts.length - 1);
+  var draft = drafts[Math.max(0, idx)];
+  if (!draft) return;
   $('email-draft').value =
     'To: ' + (draft.to || '(email nahi diya gaya)') + '\n' +
     'Subject: ' + draft.subject + '\n\n' + draft.body;
   $('btn-mailto').href = draft.mailto;
+}
+function showReleased() {
+  $('release-locked').classList.add('hidden');
+  $('release-open').classList.remove('hidden');
+  var persons = getTrustedPersons(record);
+  var bundle = parseMessageBundle(releasedMessage, persons);
+  $('released-message').textContent = bundle.common;
+  $('released-per-person').innerHTML = bundle.perPerson.map(function (entry) {
+    return '<div class="person-card"><b>' + escapeHtml(entry.name) + ' ke liye ' +
+      (entry.hasOwn ? 'alag message' : 'aam message') + ':</b>\n' +
+      escapeHtml(entry.message) + '</div>';
+  }).join('');
+  var select = $('draft-person');
+  var previous = select.value;
+  select.innerHTML = persons.map(function (person, i) {
+    return '<option value="' + i + '">' + escapeHtml(person.name) +
+      (person.email ? ' (' + escapeHtml(person.email) + ')' : '') + '</option>';
+  }).join('');
+  if (previous !== '' && Number(previous) < persons.length) select.value = previous;
+  renderDraftForSelected();
   if (!expiryEmailAttempted) {
     expiryEmailAttempted = true;
     sendReleasedEmail('expiry');
@@ -1221,10 +1583,15 @@ $('btn-demo-data').addEventListener('click', function () {
   $('in-grace').value = '10000';
   $('in-emergency').value = 'CANCEL-1234';
   $('in-message').value =
-    'Amir, agar tum ye parh rahay ho to matlab main waqt par check-in nahi kar saka. ' +
+    'Agar tum ye parh rahay ho to matlab main waqt par check-in nahi kar saka. ' +
     'Meri university ki files mere laptop ke "UET" folder mein hain, woh ghar walon ko de dena. ' +
-    'Aur mamo ko kehna ke IK Mobile ka kaam taqreeban tayyar hai. Apna khayal rakhna. — Usman';
-  toast('Demo data bhar diya: 2 trusted persons, 30 second interval, 10 second grace, emergency code CANCEL-1234 (asal istemal mein ye code badal lena). Ab apna password likho aur switch ON karo.');
+    'Apna khayal rakhna. — Usman';
+  $('in-message1').value =
+    'Amir, ye sirf tumharay liye hai: UET folder wali files sir ko bhi dikha dena aur meri presentation wali USB tumharay paas hai, woh ghar pohancha dena. — Usman';
+  $('in-message2').value =
+    'Jamal, ye sirf tumharay liye hai: mamo ko kehna ke IK Mobile ka kaam taqreeban tayyar hai, aur mera GitHub wala kaam tum sambhal lena. — Usman';
+  $('in-message3').value = '';
+  toast('Demo data bhar diya: 2 trusted persons, har ek ka alag message, 30 second interval, 10 second grace, emergency code CANCEL-1234 (asal istemal mein ye code badal lena). Ab apna password likho aur switch ON karo.');
 });
 
 /* Switch banana */
@@ -1245,6 +1612,7 @@ $('btn-create').addEventListener('click', async function () {
     graceMs: Number(graceSelect.value),
     graceLabel: graceSelect.options[graceSelect.selectedIndex].text,
     emergencyCode: $('in-emergency').value,
+    personMessages: [$('in-message1').value, $('in-message2').value, $('in-message3').value],
     password: $('in-password').value,
     confirm: $('in-confirm').value
   };
@@ -1254,7 +1622,8 @@ $('btn-create').addEventListener('click', async function () {
   this.disabled = true;
   this.textContent = 'Encrypt ho raha hai…';
   try {
-    var encrypted = await encryptSecret(input.password, input.message);
+    var bundleText = buildMessageBundle(input.message, input.personMessages);
+    var encrypted = await encryptSecret(input.password, bundleText);
     var emergencyHash = input.emergencyCode
       ? await hashEmergencyCode(input.emergencyCode) : null;
     record = createRecord({
@@ -1266,6 +1635,7 @@ $('btn-create').addEventListener('click', async function () {
       graceMs: input.graceMs,
       graceLabel: input.graceLabel,
       emergencyCancelHash: emergencyHash,
+      perPersonMessageCount: countPersonMessages(input.personMessages),
       encrypted: encrypted,
       now: Date.now()
     });
@@ -1276,12 +1646,16 @@ $('btn-create').addEventListener('click', async function () {
     expiryEmailAttempted = false;
     saveRecord();
     try{ await syncSetupToServer(input); }catch(se){ addLog('⚠️ Server sync fail: '+se.message+' — page-open mode chalega.'); toast('Server sync fail hua — status dekho.'); }
+    if (record.perPersonMessageCount && serverUrl())
+      addLog('ℹ️ Alag messages sirf browser/EmailJS mode mein jayenge — server par sirf aam message sync hua hai.');
     addLog('🟢 Switch ON hua — trusted persons: ' +
       getTrustedPersons(record).map(function (x) { return x.name; }).join(', ') +
       ', interval: ' + record.intervalLabel + ', grace: ' +
       (record.graceMs ? record.graceLabel : 'koi nahi') +
-      ', emergency cancel: ' + (record.emergencyCancelHash ? 'ON' : 'OFF') + '.');
+      ', emergency cancel: ' + (record.emergencyCancelHash ? 'ON' : 'OFF') +
+      ', alag messages: ' + record.perPersonMessageCount + ' bandon ke liye.');
     $('in-password').value = ''; $('in-confirm').value = ''; $('in-message').value = '';
+    $('in-message1').value = ''; $('in-message2').value = ''; $('in-message3').value = '';
     $('in-emergency').value = '';
     toast('Switch ON ho gaya! Message encrypt karke save kar diya.');
     render();
@@ -1293,11 +1667,38 @@ $('btn-create').addEventListener('click', async function () {
   }
 });
 
+/* Reminder notifications ki permission */
+$('btn-notify').addEventListener('click', async function () {
+  if (typeof Notification === 'undefined') {
+    renderNotifyStatus();
+    toast('Is browser mein Notification API nahi hai — reminder page ke andar toast/log mein ayega.');
+    return;
+  }
+  try {
+    var permission = Notification.permission;
+    if (permission === 'default') permission = await Notification.requestPermission();
+    renderNotifyStatus();
+    if (permission === 'granted') {
+      addLog('🔔 Reminder notifications ON ho gayin (browser permission mil gayi).');
+      fireReminder({ kind: 'test', key: 'test:' + Date.now(),
+        title: '🔔 Dead Man\'s Switch reminders ON',
+        body: 'Deadline se pehlay, grace par aur release se pehlay yahin reminder ayega — page khula rakho.' });
+    } else {
+      addLog('🔕 Reminder notification permission nahi mili (' + permission + ') — toast/log wala reminder chalega.');
+      toast('Notification permission nahi mili — reminder page ke andar toast/log mein ayega.');
+    }
+  } catch (e) {
+    renderNotifyStatus();
+    toast('Notification permission mein masla aya: ' + e.message);
+  }
+});
+
 /* Check-in */
 $('btn-checkin').addEventListener('click', async function () {
   record = applyCheckIn(record, Date.now());
   saveRecord();
-  addLog('✅ Check-in hua — "Main theek hoon". Timer dobara shuru.');
+  addLog('✅ Check-in hua — "Main theek hoon". Timer dobara shuru. Heartbeat points: ' +
+    getCheckInHistory(record).length + '.');
   try{ await syncCheckinToServer(); }catch(se){ addLog('⚠️ Server check-in fail: '+se.message); toast('Server check-in fail — internet/URL check karo.'); }
   renderActiveMeta();
   tick();
@@ -1323,6 +1724,7 @@ $('btn-cancel-view').addEventListener('click', function () {
   $('panel-secret').classList.add('hidden');
   $('edit-box').classList.add('hidden');
   $('pw-view').value = ''; $('edit-message').value = '';
+  $('edit-message1').value = ''; $('edit-message2').value = ''; $('edit-message3').value = '';
   showError('view-error', '');
 });
 $('btn-unlock-view').addEventListener('click', async function () {
@@ -1331,8 +1733,12 @@ $('btn-unlock-view').addEventListener('click', async function () {
     var result = await decryptSecret(pw, record);
     sessionKey = result.key;
     showError('view-error', '');
-    $('edit-message').value = result.message;
     var persons = getTrustedPersons(record);
+    var bundle = parseMessageBundle(result.message, persons);
+    $('edit-message').value = bundle.common;
+    $('edit-message1').value = bundle.perPerson[0] ? bundle.perPerson[0].ownMessage : '';
+    $('edit-message2').value = bundle.perPerson[1] ? bundle.perPerson[1].ownMessage : '';
+    $('edit-message3').value = bundle.perPerson[2] ? bundle.perPerson[2].ownMessage : '';
     $('edit-name').value = persons[0] ? persons[0].name : '';
     $('edit-email').value = persons[0] ? persons[0].email : '';
     $('edit-name2').value = persons[1] ? persons[1].name : '';
@@ -1360,20 +1766,23 @@ $('btn-save-edit').addEventListener('click', async function () {
     { name: $('edit-name2').value.trim(), email: $('edit-email2').value.trim() },
     { name: $('edit-name3').value.trim(), email: $('edit-email3').value.trim() }
   ];
+  var editPersonMessages = [$('edit-message1').value, $('edit-message2').value, $('edit-message3').value];
   var editErrors = validateSetup({
-    trustedPersons: editPersons, message: newMessage,
+    trustedPersons: editPersons, message: newMessage, personMessages: editPersonMessages,
     intervalMs: Number($('edit-interval').value),
     graceMs: Number($('edit-grace').value),
     emergencyCode: $('edit-emergency').value,
     password: 'edit-check-123', confirm: 'edit-check-123'
   });
   if (editErrors.length) { showError('view-error', editErrors.join(' ')); return; }
-  var enc = await encryptWithKey(sessionKey, newMessage); // naya IV, wohi key
+  var enc = await encryptWithKey(sessionKey,
+    buildMessageBundle(newMessage, editPersonMessages)); // naya IV, wohi key, poora bundle
   record.iv = enc.iv;
   record.ciphertext = enc.ciphertext;
   record.trustedPersons = normalizeTrustedPersons(editPersons);
   record.trustedName = record.trustedPersons[0].name;
   record.trustedEmail = record.trustedPersons[0].email;
+  record.perPersonMessageCount = countPersonMessages(editPersonMessages);
   record.graceMs = normalizeGraceMs(Number($('edit-grace').value));
   record.graceLabel = $('edit-grace').options[$('edit-grace').selectedIndex].text;
   record.releaseAt = getReleaseAt(record);
@@ -1385,7 +1794,9 @@ $('btn-save-edit').addEventListener('click', async function () {
   if (newInterval !== record.intervalMs) {
     record.intervalMs = newInterval;
     record.intervalLabel = $('edit-interval').options[$('edit-interval').selectedIndex].text;
+    var historyBeforeEdit = getCheckInHistory(record);
     record = applyCheckIn(record, Date.now()); // interval badla to timer abhi se
+    record.checkInHistory = historyBeforeEdit; // edit asal check-in nahi hai — heartbeat jhoota na bane
   }
   saveRecord();
   try { await syncEditToServer(newMessage); }
@@ -1395,7 +1806,8 @@ $('btn-save-edit').addEventListener('click', async function () {
   ok.textContent = '✅ Save ho gaya — message dobara encrypt karke ciphertext update kar diya.';
   ok.style.display = 'block';
   addLog('✏️ Secret edit hua aur dobara encrypt karke save hua. Trusted persons: ' +
-    getTrustedPersons(record).length + ', grace: ' + (record.graceMs ? record.graceLabel : 'koi nahi') + '.');
+    getTrustedPersons(record).length + ', alag messages: ' + record.perPersonMessageCount +
+    ', grace: ' + (record.graceMs ? record.graceLabel : 'koi nahi') + '.');
   render();
 });
 
@@ -1533,6 +1945,8 @@ $('btn-release').addEventListener('click', async function () {
   }
 });
 
+$('draft-person').addEventListener('change', renderDraftForSelected);
+
 /* Email draft copy */
 $('btn-copy-draft').addEventListener('click', async function () {
   var text = $('email-draft').value;
@@ -1609,7 +2023,14 @@ function emailStatus(msg) {
 }
 async function sendReleasedEmail(reason) {
   var cfg = loadEmailConfig();
-  var recipients = record ? getTrustedPersons(record).filter(function (x) { return !!x.email; }) : [];
+  var bundle = parseMessageBundle(releasedMessage || '',
+    record ? getTrustedPersons(record) : []);
+  var recipients = record ? getTrustedPersons(record)
+    .map(function (person, i) {
+      return { name: person.name, email: person.email,
+        message: bundle.perPerson[i] ? bundle.perPerson[i].message : bundle.common };
+    })
+    .filter(function (x) { return !!x.email; }) : [];
   if (!recipients.length && cfg && cfg.toEmail)
     recipients = [{ name: record ? record.trustedName : 'Dost', email: cfg.toEmail }];
   if (!isEmailConfigured(cfg)) {
@@ -1631,7 +2052,7 @@ async function sendReleasedEmail(reason) {
   }
   var params = buildEmailJsParams({
     toEmail: recipients[0].email, trustedName: recipients[0].name,
-    ownerName: record ? record.owner : DMS_OWNER, message: releasedMessage || ''
+    ownerName: record ? record.owner : DMS_OWNER, message: bundle.common
   });
   emailStatus('Email bheja ja raha hai ' + pending.length + ' trusted person(s) ko: ' +
     pending.map(function (x) { return x.email; }).join(', ') + ' …');
