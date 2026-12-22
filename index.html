@@ -132,6 +132,18 @@
     background:#081a30;border:1px solid rgba(45,212,191,.45);border-radius:12px;
     padding:18px;font-size:16px;line-height:1.75;white-space:pre-wrap;margin-top:14px;
   }
+  .grace-banner{
+    display:none;margin:0 0 16px;border:1px solid rgba(245,158,11,.75);
+    background:linear-gradient(160deg,rgba(245,158,11,.22),rgba(244,63,94,.16));
+    border-radius:12px;padding:15px 17px;line-height:1.6;color:#fef3c7;
+  }
+  .grace-banner.show{display:block}
+  .grace-banner b{color:#fcd34d;font-size:16px}
+  .cancelled-banner{
+    border:1px solid rgba(34,197,94,.6);background:linear-gradient(160deg,rgba(34,197,94,.16),rgba(20,184,166,.10));
+    border-radius:var(--radius);padding:22px;margin-top:20px;
+  }
+  .cancelled-banner h2{margin:0 0 6px;color:#86efac;font-size:24px}
   .hidden{display:none !important}
   footer{margin-top:26px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
   .toast{
@@ -174,6 +186,28 @@
         <label for="in-email">Us ka email (email draft ke liye, optional)</label>
         <input id="in-email" type="email" placeholder="masalan: dost@example.com" autocomplete="off">
 
+        <p class="small muted" style="margin:16px 0 0;line-height:1.6">Chaho to <b>2 aur trusted persons</b> bhi add kar saktay ho (kul zyada se zyada 3). Waqt khatam honay par email <b>sab ko</b> jayega. Khaali chhorna bhi theek hai.</p>
+        <div class="row">
+          <div>
+            <label for="in-name2">Trusted person 2 ka naam (optional)</label>
+            <input id="in-name2" type="text" placeholder="Masalan: Muhammad Jamal" autocomplete="off">
+          </div>
+          <div>
+            <label for="in-email2">Trusted person 2 ka email</label>
+            <input id="in-email2" type="email" placeholder="masalan: jamal@example.com" autocomplete="off">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="in-name3">Trusted person 3 ka naam (optional)</label>
+            <input id="in-name3" type="text" placeholder="Masalan: Bhai ka naam" autocomplete="off">
+          </div>
+          <div>
+            <label for="in-email3">Trusted person 3 ka email</label>
+            <input id="in-email3" type="email" placeholder="masalan: bhai@example.com" autocomplete="off">
+          </div>
+        </div>
+
         <label for="in-message">Secret message / wasiyat *</label>
         <textarea id="in-message" placeholder="Yahan woh message likho jo waqt khatam honay par khulay ga..."></textarea>
 
@@ -188,6 +222,17 @@
           <option value="2592000000">30 din</option>
         </select>
 
+        <label for="in-grace">Grace period — deadline ke baad release se pehlay kitni mohlat? *</label>
+        <select id="in-grace">
+          <option value="0">Koi grace nahi — deadline par foran release</option>
+          <option value="10000" selected>Demo — 10 second grace (warning banner dikhega)</option>
+          <option value="60000">1 minute grace</option>
+          <option value="3600000">1 ghanta grace</option>
+          <option value="86400000">1 din grace</option>
+          <option value="259200000">3 din grace</option>
+        </select>
+        <p class="small muted" style="margin:6px 0 0;line-height:1.6">Check-in deadline guzar jaye to message foran nahi khulta — pehlay grace period mein <b>warning banner</b> aur grace countdown chalta hai. Grace mein check-in kar lo to message band rehta hai. Grace bhi khatam ho jaye tab release hota hai.</p>
+
         <div class="row">
           <div>
             <label for="in-password">Password * (kam az kam 8 characters)</label>
@@ -200,6 +245,10 @@
             <input id="in-confirm" type="password" placeholder="Wohi password phir se" autocomplete="new-password">
           </div>
         </div>
+
+        <label for="in-emergency">Emergency cancel code (optional, password se alag, kam az kam 6 characters)</label>
+        <input id="in-emergency" type="password" placeholder="Masalan: CANCEL-9241" autocomplete="new-password">
+        <p class="small muted" style="margin:6px 0 0;line-height:1.6">Ye alag code hai: kabhi switch foran band karna paray (grace period mein bhi) to ye code daaltay hi switch <b>cancel</b> ho jata hai aur message release nahi hota. Code plain save nahi hota — sirf us ka <b>PBKDF2 hash</b> save hota hai. Khaali chhoro to emergency cancel band rahega.</p>
 
         <div class="error" id="setup-error"></div>
         <button class="primary" id="btn-create" type="button">🔒 Encrypt karke switch ON karo</button>
@@ -216,9 +265,9 @@
             <div class="step"><div class="stepnum">1</div><div><b>Message encrypt hota hai</b>
               <p>Password se PBKDF2 (150,000 rounds) ke zariye key banti hai, phir AES-GCM-256 se message encrypt hota hai. localStorage mein sirf ciphertext, salt aur IV save hotay hain.</p></div></div>
             <div class="step"><div class="stepnum">2</div><div><b>Timer chalta hai</b>
-              <p>Har interval ke andar "Main theek hoon" dabao to timer dobara shuru. Na dabao to waqt khatam samjha jata hai.</p></div></div>
-            <div class="step"><div class="stepnum">3</div><div><b>Waqt khatam = message khul gaya</b>
-              <p>Trusted person ke naam par message khul jata hai aur EmailJS settings hon to email khud chala jata hai, warna tayyar draft (copy ya mailto) milta hai.</p></div></div>
+              <p>Har interval ke andar "Main theek hoon" dabao to timer dobara shuru. Deadline guzar jaye to pehlay grace period ki warning aati hai — us mein bhi check-in ho sakta hai.</p></div></div>
+            <div class="step"><div class="stepnum">3</div><div><b>Grace bhi khatam = message khul gaya</b>
+              <p>Message trusted persons (zyada se zyada 3) ke liye khul jata hai aur EmailJS settings hon to email sab ko khud chala jata hai, warna tayyar draft (copy ya mailto) milta hai. Emergency cancel code se switch pehlay hi band bhi ho sakta hai.</p></div></div>
           </div>
         </div>
         <div class="card" style="margin-top:18px">
@@ -241,6 +290,10 @@
       <div class="card">
         <h2>⏳ Countdown chal raha hai</h2>
         <p class="muted small" style="margin:0 0 16px">Waqt khatam honay se pehlay check-in karo, warna message khul jaye ga.</p>
+        <div class="grace-banner" id="grace-banner" role="alert">
+          <b>⚠️ WARNING — Grace period chal raha hai!</b><br>
+          <span id="grace-banner-text">Check-in deadline guzar chuki hai. Grace khatam hotay hi message release ho jayega — abhi check-in karo ya emergency cancel code se switch band karo.</span>
+        </div>
         <div class="countwrap">
           <div class="ringbox">
             <svg width="210" height="210" viewBox="0 0 210 210">
@@ -249,14 +302,16 @@
             </svg>
             <div class="ringtext">
               <div class="big" id="countdown-text">--:--</div>
-              <div class="lbl">baqi waqt</div>
+              <div class="lbl" id="countdown-label">baqi waqt</div>
             </div>
           </div>
           <div class="meta">
             <table>
-              <tr><td>Trusted person</td><td><b id="m-name">—</b></td></tr>
+              <tr><td>Trusted persons</td><td><b id="m-name">—</b></td></tr>
               <tr><td>Interval</td><td id="m-interval">—</td></tr>
+              <tr><td>Grace period</td><td id="m-grace">—</td></tr>
               <tr><td>Aakhri check-in</td><td id="m-last">—</td></tr>
+              <tr><td>Check-in deadline</td><td id="m-deadline">—</td></tr>
               <tr><td>Message khulay ga</td><td id="m-expiry">—</td></tr>
               <tr><td>Auto-release</td><td><span class="pill on" id="m-autorelease">ON</span></td></tr>
             </table>
@@ -268,6 +323,20 @@
           <button class="ghost" id="btn-show-secret" type="button">🔑 Secret dekho / edit karo</button>
           <button class="amberbtn" id="btn-lock-session" type="button">Session lock karo</button>
           <button class="danger" id="btn-show-delete" type="button">Vault delete karo</button>
+          <button class="amberbtn" id="btn-show-emergency" type="button">🛑 Emergency cancel</button>
+        </div>
+
+        <!-- Emergency cancel panel -->
+        <div id="panel-emergency" class="hidden" style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">
+          <h3 style="color:#fcd34d">🛑 Emergency cancel — switch foran band karo</h3>
+          <p class="small muted" style="line-height:1.65;margin:0">Setup ke waqt jo alag emergency code rakha tha woh daalo. Sahi code par switch cancel ho jayega aur message release nahi hoga (grace period mein bhi). Ghalat code par kuch nahi hoga.</p>
+          <label for="pw-emergency">Emergency cancel code</label>
+          <input id="pw-emergency" type="password" placeholder="Apna emergency code likho" autocomplete="off">
+          <div class="error" id="emergency-error"></div>
+          <div class="btnrow">
+            <button class="danger" id="btn-emergency-cancel" type="button">Haan, switch cancel karo</button>
+            <button class="ghost" id="btn-close-emergency" type="button">Band karo</button>
+          </div>
         </div>
 
         <!-- Password panel: view / edit -->
@@ -285,12 +354,32 @@
             <textarea id="edit-message"></textarea>
             <div class="row">
               <div>
-                <label for="edit-name">Trusted person ka naam</label>
+                <label for="edit-name">Trusted person 1 ka naam</label>
                 <input id="edit-name" type="text">
               </div>
               <div>
-                <label for="edit-email">Trusted person ka email</label>
+                <label for="edit-email">Trusted person 1 ka email</label>
                 <input id="edit-email" type="email">
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="edit-name2">Trusted person 2 ka naam (optional)</label>
+                <input id="edit-name2" type="text">
+              </div>
+              <div>
+                <label for="edit-email2">Trusted person 2 ka email</label>
+                <input id="edit-email2" type="email">
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="edit-name3">Trusted person 3 ka naam (optional)</label>
+                <input id="edit-name3" type="text">
+              </div>
+              <div>
+                <label for="edit-email3">Trusted person 3 ka email</label>
+                <input id="edit-email3" type="email">
               </div>
             </div>
             <label for="edit-interval">Interval (badlo gay to timer abhi se dobara shuru hoga)</label>
@@ -303,6 +392,18 @@
               <option value="604800000">7 din</option>
               <option value="2592000000">30 din</option>
             </select>
+            <label for="edit-grace">Grace period (deadline ke baad release se pehlay mohlat)</label>
+            <select id="edit-grace">
+              <option value="0">Koi grace nahi — deadline par foran release</option>
+              <option value="10000">Demo — 10 second grace</option>
+              <option value="60000">1 minute grace</option>
+              <option value="3600000">1 ghanta grace</option>
+              <option value="86400000">1 din grace</option>
+              <option value="259200000">3 din grace</option>
+            </select>
+            <label for="edit-emergency">Naya emergency cancel code (khaali chhoro to purana rahega)</label>
+            <input id="edit-emergency" type="password" placeholder="Naya code, kam az kam 6 characters" autocomplete="new-password">
+            <label style="font-weight:400"><input id="edit-emergency-remove" type="checkbox" style="width:auto"> Emergency cancel code hata do (band kar do)</label>
             <div class="ok" id="edit-ok"></div>
             <button class="primary" id="btn-save-edit" type="button">💾 Save karo (dobara encrypt hoga)</button>
           </div>
@@ -371,6 +472,17 @@
       </div>
 
       <div style="margin-top:24px;border-top:1px solid rgba(244,63,94,.4);padding-top:16px">
+        <h3 style="color:#fcd34d;margin:0 0 6px">🛑 Emergency cancel code hai?</h3>
+        <p class="small muted" style="margin:0;line-height:1.65">Sahi emergency code par switch cancel ho jayega aur server par bhi band karnay ki koshish hogi. Lekin jo email pehlay ja chuka hai woh wapas nahi aata.</p>
+        <label for="pw-emergency-expired">Emergency cancel code</label>
+        <input id="pw-emergency-expired" type="password" placeholder="Apna emergency code likho" autocomplete="off">
+        <div class="error" id="emergency-expired-error"></div>
+        <div class="btnrow">
+          <button class="danger" id="btn-emergency-cancel-expired" type="button">Switch cancel karo</button>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;border-top:1px solid rgba(244,63,94,.4);padding-top:16px">
         <h3 style="color:#c9e7ff;margin:0 0 6px">Owner wapas aa gaya hai?</h3>
         <p class="small muted" style="margin:0">Password daal kar switch dobara active kar saktay ho. Timer abhi se dobara shuru hoga.</p>
         <label for="pw-rearm">Password</label>
@@ -390,6 +502,24 @@
   </section>
 
 
+  <!-- ============ CANCELLED VIEW ============ -->
+  <section id="view-cancelled" class="hidden">
+    <div class="cancelled-banner">
+      <h2>🛑 Switch cancel ho gaya</h2>
+      <p class="muted" style="margin:0;line-height:1.7" id="cancelled-sub">Emergency cancel code sahi tha, is liye switch band kar diya gaya hai. Message release nahi hoga aur email nahi jayega.</p>
+      <label for="pw-emergency-retry">Server cancel dobara try karnay ke liye emergency code (page dobara khula ho to)</label>
+      <input id="pw-emergency-retry" type="password" placeholder="Emergency code likho" autocomplete="off">
+      <div class="btnrow">
+        <button class="ghost" id="btn-retry-server-cancel" type="button">☁️ Server par bhi cancel dobara try karo</button>
+        <button class="danger" id="btn-cancelled-new" type="button">Vault delete karke naya switch banao</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>📋 Activity log</h3>
+      <ul class="log" id="log-list-cancelled"></ul>
+    </div>
+  </section>
+
   <section class="card" id="server-settings" style="margin-top:18px">
     <h2>☁️ Server Settings — page band honay par bhi email (Cloudflare Worker)</h2>
     <p class="muted small" style="line-height:1.7"><b>Asal hal yehi hai:</b> server par switch save ho to page band ho, mobile band ho, banda jawab na de — server ka cron waqt khatam honay par khud email bhej deta hai. Pehlay <code>server/README_RomanUrdu.md</code> parh kar Cloudflare par free Worker deploy karo, phir us ka URL yahan daalo. URL na ho to purana <b>page-open mode</b> chalega (email sirf page khula honay par).</p>
@@ -407,7 +537,7 @@
 
   <section class="card" id="email-settings" style="margin-top:18px">
     <h2>✉️ Email Settings — asal email bhejna (EmailJS)</h2>
-    <p class="muted small" style="line-height:1.7">Browser akela email nahi bhej sakta, is liye <b>EmailJS</b> service istemal hoti hai. Neeche apni EmailJS maloomat daalo — ye sirf isi browser ke localStorage mein save hongi. Waqt khatam honay par message <b>khud email ho jaye ga</b> trusted person ko. Settings na hon to purana mailto draft milega.</p>
+    <p class="muted small" style="line-height:1.7">Browser akela email nahi bhej sakta, is liye <b>EmailJS</b> service istemal hoti hai. Neeche apni EmailJS maloomat daalo — ye sirf isi browser ke localStorage mein save hongi. Waqt aur grace period khatam honay par message <b>khud email ho jaye ga</b> sab trusted persons ko (zyada se zyada 3). Settings na hon to purana mailto draft milega.</p>
     <div class="steps">
       <div class="step"><div class="stepnum">1</div><div><b>emailjs.com par free account banao</b><p><a href="https://www.emailjs.com" target="_blank" rel="noopener" style="color:var(--teal2)">www.emailjs.com</a> par Sign Up karo (free plan).</p></div></div>
       <div class="step"><div class="stepnum">2</div><div><b>Gmail service joro</b><p>Dashboard mein <b>Email Services → Add New Service → Gmail</b> chuno, apna Gmail connect karo. Wahan se <b>Service ID</b> milegi.</p></div></div>
@@ -442,6 +572,8 @@
       <li><b>Website online hai, lekin data isi browser ke localStorage mein hai.</b> Server par kuch save nahi hota. Browser data clear karo ya doosra device/browser kholo to vault nahi milega.</li>
       <li><b>Check-in button wohi daba sakta hai jiskay paas device ho.</b> Asal system mein check-in login / OTP se hota hai.</li>
       <li><b>Password bhool gaye to message gaya.</b> Koi recovery, koi backdoor nahi — AES-GCM ghalat password par hamesha fail hota hai.</li>
+      <li><b>Grace period warning sirf is page / server status par dikhti hai</b> — owner ko alag se warning email/SMS nahi jata. Grace mein check-in ya emergency cancel na ho to release ho jayega.</li>
+      <li><b>Emergency cancel code bhool gaye to woh rasta band hai</b> — code ka sirf hash save hai, asal code wapas nahi mil sakta. Password se check-in/delete phir bhi ho sakta hai. Aur jo email ja chuka ho, cancel usay wapas nahi la sakta.</li>
     </ul>
   </div>
 
@@ -465,6 +597,9 @@ var DMS_ITERATIONS = 150000;              // PBKDF2 rounds
 var DMS_STORAGE_KEY = 'dms_vault_v1';     // localStorage key
 var DMS_LOG_KEY = 'dms_log_v1';
 var DMS_OWNER = 'Usman Akbar';
+var DMS_MAX_TRUSTED = 3;                  // zyada se zyada 3 trusted persons
+var DMS_MAX_GRACE_MS = 30 * 86400000;     // grace zyada se zyada 30 din
+var DMS_EMERGENCY_ITERATIONS = 150000;    // emergency code hash ke PBKDF2 rounds
 
 /* ---- Base64 madadgar functions (bytes <-> text, storage ke liye) ---- */
 function bytesToBase64(bytes) {
@@ -528,24 +663,113 @@ async function decryptSecret(password, record) {
   return { message: message, key: key };
 }
 
+/* ---- Trusted persons (1 se 3) ---- */
+function isValidEmailText(e) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || '').trim());
+}
+/* List saaf karo: trim, khaali hatao, duplicate email hatao, zyada se zyada 3.
+   Purana tareeqa (sirf trustedName/trustedEmail) bhi chalta hai. */
+function normalizeTrustedPersons(persons, fallbackName, fallbackEmail) {
+  var list = [];
+  if (Array.isArray(persons)) list = persons.slice();
+  if (!list.length && (fallbackName || fallbackEmail))
+    list = [{ name: fallbackName || '', email: fallbackEmail || '' }];
+  var out = [], seen = {};
+  for (var i = 0; i < list.length && out.length < DMS_MAX_TRUSTED; i++) {
+    var name = String((list[i] && (list[i].name || list[i].trustedName)) || '').trim();
+    var email = String((list[i] && (list[i].email || list[i].trustedEmail)) || '').trim();
+    if (!name && !email) continue;
+    var key = email ? email.toLowerCase() : 'name:' + name.toLowerCase();
+    if (seen[key]) continue;
+    seen[key] = true;
+    out.push({ name: name, email: email });
+  }
+  return out;
+}
+/* Record se persons nikalo — puranay record (sirf trustedName/Email) par bhi kaam karta hai */
+function getTrustedPersons(record) {
+  if (!record) return [];
+  return normalizeTrustedPersons(record.trustedPersons, record.trustedName, record.trustedEmail);
+}
+function getTrustedEmails(record) {
+  return getTrustedPersons(record).map(function (x) { return x.email; })
+    .filter(function (e) { return !!e; });
+}
+
+/* ---- Grace period ---- */
+function normalizeGraceMs(v) {
+  var n = Number(v);
+  if (!isFinite(n) || n < 0) return 0;
+  if (n > DMS_MAX_GRACE_MS) n = DMS_MAX_GRACE_MS;
+  return Math.floor(n);
+}
+/* Release ka waqt = check-in deadline + grace. Grace na ho (purana record)
+   to release bilkul deadline par — purana behaviour wohi rehta hai. */
+function getReleaseAt(record) {
+  return record.expiresAt + normalizeGraceMs(record.graceMs);
+}
+
+/* ---- Emergency cancel code: sirf PBKDF2 hash save hota hai, plain kabhi nahi ---- */
+async function hashEmergencyCode(code, saltB64, iterations) {
+  var salt = saltB64 ? base64ToBytes(saltB64) : crypto.getRandomValues(new Uint8Array(16));
+  var rounds = iterations || DMS_EMERGENCY_ITERATIONS;
+  var baseKey = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(String(code)), 'PBKDF2', false, ['deriveBits']);
+  var bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: salt, iterations: rounds, hash: 'SHA-256' }, baseKey, 256);
+  return {
+    algorithm: 'PBKDF2-SHA256',
+    salt: bytesToBase64(salt),
+    hash: bytesToBase64(new Uint8Array(bits)),
+    iterations: rounds
+  };
+}
+async function verifyEmergencyCode(code, stored) {
+  if (!code || !stored || !stored.salt || !stored.hash) return false;
+  try {
+    var again = await hashEmergencyCode(code, stored.salt, stored.iterations);
+    var a = again.hash, b = String(stored.hash);
+    if (a.length !== b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  } catch (e) { return false; }
+}
+/* Sahi code par switch cancel: naya record cancelledAt ke saath (asal record nahi badalta) */
+function applyEmergencyCancel(record, now) {
+  var next = {};
+  for (var k in record) next[k] = record[k];
+  next.cancelledAt = now;
+  return next;
+}
+
 /* ---- Vault record banana (yehi localStorage mein save hota hai) ---- */
 function createRecord(opts) {
-  return {
+  var persons = normalizeTrustedPersons(opts.trustedPersons, opts.trustedName, opts.trustedEmail);
+  var graceMs = normalizeGraceMs(opts.graceMs);
+  var record = {
     version: 1,
     owner: DMS_OWNER,
-    trustedName: opts.trustedName,
-    trustedEmail: opts.trustedEmail || '',
+    // Pehla banda puranay fields mein bhi — purana code/record dono chaltay hain
+    trustedName: persons.length ? persons[0].name : (opts.trustedName || ''),
+    trustedEmail: persons.length ? persons[0].email : (opts.trustedEmail || ''),
+    trustedPersons: persons,
     intervalMs: opts.intervalMs,
     intervalLabel: opts.intervalLabel,
+    graceMs: graceMs,
+    graceLabel: opts.graceLabel || '',
     createdAt: opts.now,
     lastCheckIn: opts.now,
-    expiresAt: opts.now + opts.intervalMs,
+    expiresAt: opts.now + opts.intervalMs,          // check-in deadline
+    releaseAt: opts.now + opts.intervalMs + graceMs, // grace ke baad release
     salt: opts.encrypted.salt,
     iv: opts.encrypted.iv,
     ciphertext: opts.encrypted.ciphertext,
     iterations: opts.encrypted.iterations
-    // Note: plain message aur key yahan NAHI hain.
+    // Note: plain message, password, key aur emergency code yahan NAHI hain.
   };
+  if (opts.emergencyCancelHash) record.emergencyCancelHash = opts.emergencyCancelHash;
+  return record;
 }
 
 /* ---- Check-in: timer dobara shuru ---- */
@@ -554,20 +778,44 @@ function applyCheckIn(record, now) {
   for (var k in record) next[k] = record[k];
   next.lastCheckIn = now;
   next.expiresAt = now + record.intervalMs;
+  next.releaseAt = next.expiresAt + normalizeGraceMs(record.graceMs);
+  delete next.graceWarnedFor;   // nayi deadline par warning dobara ayegi
+  delete next.cancelledAt;      // check-in/re-arm cancel ko khatam karta hai
   return next;
 }
 
 /* ---- Haalat: active hai ya waqt khatam? ---- */
 function getStatus(record, now) {
-  var remainingMs = record.expiresAt - now;
-  var fractionLeft = record.intervalMs > 0 ? remainingMs / record.intervalMs : 0;
+  var graceMs = normalizeGraceMs(record.graceMs);
+  var releaseAt = record.expiresAt + graceMs;
+  var checkInRemainingMs = record.expiresAt - now;
+  var releaseRemainingMs = releaseAt - now;
+  if (record.cancelledAt) {
+    return { state: 'cancelled', remainingMs: 0, fractionLeft: 0,
+      checkInRemainingMs: checkInRemainingMs, graceRemainingMs: 0,
+      releaseRemainingMs: releaseRemainingMs, graceMs: graceMs, releaseAt: releaseAt };
+  }
+  if (releaseRemainingMs <= 0) {
+    /* Grace bhi khatam (ya grace tha hi nahi) — release ka waqt aa gaya */
+    return { state: 'expired', remainingMs: releaseRemainingMs, fractionLeft: 0,
+      checkInRemainingMs: checkInRemainingMs, graceRemainingMs: 0,
+      releaseRemainingMs: releaseRemainingMs, graceMs: graceMs, releaseAt: releaseAt };
+  }
+  if (checkInRemainingMs <= 0) {
+    /* Deadline guzar gayi, grace chal raha hai — warning wala waqt.
+       Countdown ab grace ka baqi waqt dikhata hai. */
+    var gf = graceMs > 0 ? releaseRemainingMs / graceMs : 0;
+    if (gf > 1) gf = 1;
+    return { state: 'grace', remainingMs: releaseRemainingMs, fractionLeft: gf,
+      checkInRemainingMs: checkInRemainingMs, graceRemainingMs: releaseRemainingMs,
+      releaseRemainingMs: releaseRemainingMs, graceMs: graceMs, releaseAt: releaseAt };
+  }
+  var fractionLeft = record.intervalMs > 0 ? checkInRemainingMs / record.intervalMs : 0;
   if (fractionLeft > 1) fractionLeft = 1;
   if (fractionLeft < 0) fractionLeft = 0;
-  return {
-    state: remainingMs > 0 ? 'active' : 'expired',
-    remainingMs: remainingMs,
-    fractionLeft: fractionLeft
-  };
+  return { state: 'active', remainingMs: checkInRemainingMs, fractionLeft: fractionLeft,
+    checkInRemainingMs: checkInRemainingMs, graceRemainingMs: graceMs,
+    releaseRemainingMs: releaseRemainingMs, graceMs: graceMs, releaseAt: releaseAt };
 }
 
 /* ---- Baqi waqt ko parhnay ke qabil banana ---- */
@@ -587,35 +835,69 @@ function formatRemaining(ms) {
 
 /* ---- Email draft (server yehi bhejta; browser sirf tayyar karta hai) ---- */
 function buildEmailDraft(opts) {
+  var persons = normalizeTrustedPersons(opts.trustedPersons, opts.trustedName, opts.trustedEmail);
+  var names = persons.map(function (x) { return x.name; }).filter(Boolean);
+  var emails = persons.map(function (x) { return x.email; }).filter(Boolean);
   var subject = 'Digital Wasiyat — ' + opts.ownerName + ' ka paigham';
   var body =
-    'Assalam-o-Alaikum ' + opts.trustedName + ',\n\n' +
+    'Assalam-o-Alaikum ' + (names.length ? names.join(', ') : opts.trustedName) + ',\n\n' +
     'Ye paigham ' + opts.ownerName + ' ne pehlay se tayyar karke rakha tha.\n' +
     'Unhon ne apnay muqarrar waqt mein check-in nahi kiya, is liye Dead Man\'s Switch ne ye message aap ke liye khol diya hai.\n\n' +
     '--- Message ---\n' + opts.message + '\n--- Message khatam ---\n\n' +
     'Allah aap ko sabar de.\n' +
     '(Ye draft browser demo mein tayyar hua hai; asal system mein server ye email khud bhejta hai.)';
-  var mailto = 'mailto:' + encodeURIComponent(opts.trustedEmail || '') +
+  var mailto = 'mailto:' + emails.map(encodeURIComponent).join(',') +
     '?subject=' + encodeURIComponent(subject) +
     '&body=' + encodeURIComponent(body);
-  return { to: opts.trustedEmail || '', subject: subject, body: body, mailto: mailto };
+  return { to: emails.join(', '), toList: emails, subject: subject, body: body, mailto: mailto };
 }
 
 /* ---- Setup ki jaanch ---- */
 function validateSetup(input) {
   var errors = [];
-  if (!input.trustedName || input.trustedName.trim().length < 2)
+  var rawPersons = Array.isArray(input.trustedPersons) ? input.trustedPersons : null;
+  if (rawPersons && rawPersons.filter(function (x) {
+        return x && (String(x.name || '').trim() || String(x.email || '').trim());
+      }).length > DMS_MAX_TRUSTED)
+    errors.push('Trusted persons zyada se zyada 3 ho saktay hain.');
+  var persons = normalizeTrustedPersons(rawPersons, input.trustedName, input.trustedEmail);
+  if (!persons.length || !persons[0].name || persons[0].name.length < 2)
     errors.push('Trusted person ka naam likho (kam az kam 2 characters).');
-  if (input.trustedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.trustedEmail.trim()))
-    errors.push('Email theek nahi lag raha — dobara check karo, ya khaali chhor do.');
+  var seenEmails = {};
+  (rawPersons || persons).forEach(function (rawPerson) {
+    var rawEmail = String((rawPerson && rawPerson.email) || '').trim().toLowerCase();
+    if (rawEmail && seenEmails[rawEmail])
+      errors.push('Ek hi email do dafa likha hai — har trusted person ka email alag rakho.');
+    if (rawEmail) seenEmails[rawEmail] = true;
+  });
+  seenEmails = {};
+  persons.forEach(function (person, idx) {
+    if (idx > 0 && person.name.length < 2)
+      errors.push('Trusted person ' + (idx + 1) + ' ka naam likho (kam az kam 2 characters), ya woh khana khaali chhor do.');
+    if (person.email && !isValidEmailText(person.email))
+      errors.push('Trusted person ' + (idx + 1) + ' ka email theek nahi lag raha — dobara check karo, ya khaali chhor do.');
+    var key = person.email.toLowerCase();
+    if (key && seenEmails[key])
+      errors.push('Ek hi email do dafa likha hai — har trusted person ka email alag rakho.');
+    if (key) seenEmails[key] = true;
+  });
   if (!input.message || input.message.trim().length < 5)
     errors.push('Secret message likho (kam az kam 5 characters).');
   if (!input.intervalMs || input.intervalMs <= 0)
     errors.push('Check-in interval chuno.');
+  if (input.graceMs !== undefined && input.graceMs !== null && input.graceMs !== '' &&
+      (!isFinite(Number(input.graceMs)) || Number(input.graceMs) < 0 || Number(input.graceMs) > DMS_MAX_GRACE_MS))
+    errors.push('Grace period 0 se 30 din ke andar rakho.');
   if (!input.password || input.password.length < 8)
     errors.push('Password kam az kam 8 characters ka rakho.');
   if (input.password !== input.confirm)
     errors.push('Dono password ek jaisay nahi hain — dobara likho.');
+  if (input.emergencyCode) {
+    if (String(input.emergencyCode).length < 6)
+      errors.push('Emergency cancel code kam az kam 6 characters ka rakho, ya khaali chhor do.');
+    else if (input.emergencyCode === input.password)
+      errors.push('Emergency cancel code password se alag rakho — yehi is ka faida hai.');
+  }
   return errors;
 }
 
@@ -660,6 +942,35 @@ async function sendEmailViaEmailJs(cfg, params, emailjsLib) {
   }
 }
 
+/* Sab trusted persons ko ek ek karke email bhejo.
+   alreadySent walon ko dobara nahi bheja jata (aadha fail ho to sirf baqi dobara try hotay hain). */
+async function sendEmailToAllViaEmailJs(cfg, recipients, baseParams, emailjsLib, alreadySent) {
+  var sentBefore = {};
+  (alreadySent || []).forEach(function (e) { sentBefore[String(e).toLowerCase()] = true; });
+  var results = [];
+  var list = (recipients || []).filter(function (r) { return r && r.email; });
+  for (var i = 0; i < list.length; i++) {
+    var person = list[i];
+    if (sentBefore[person.email.toLowerCase()]) {
+      results.push({ toEmail: person.email, ok: true, skipped: true });
+      continue;
+    }
+    var params = {};
+    for (var k in (baseParams || {})) params[k] = baseParams[k];
+    params.to_email = person.email;
+    if (person.name) params.to_name = person.name;
+    var oneCfg = {};
+    for (var c in (cfg || {})) oneCfg[c] = cfg[c];
+    oneCfg.toEmail = person.email;
+    var res = await sendEmailViaEmailJs(oneCfg, params, emailjsLib);
+    results.push({ toEmail: person.email, ok: !!res.ok, status: res.status, error: res.error });
+  }
+  var sentTo = results.filter(function (r) { return r.ok; }).map(function (r) { return r.toEmail; });
+  var failed = results.filter(function (r) { return !r.ok; });
+  return { ok: list.length > 0 && failed.length === 0, results: results,
+    sentTo: sentTo, failedTo: failed.map(function (r) { return r.toEmail; }) };
+}
+
 /* ---- Password ki taqat (simple andaza) ---- */
 function passwordStrength(pw) {
   var score = 0;
@@ -684,6 +995,7 @@ var releasedMessage = null;
 var expiryHandled = false;
 var expiryEmailAttempted = false;
 var tickTimer = null;
+var lastEmergencyCode = null; // sirf memory mein, server cancel retry ke liye — save kabhi nahi
 
 function $(id) { return document.getElementById(id); }
 
@@ -732,6 +1044,8 @@ function renderLog() {
     : '<li class="muted">Abhi koi activity nahi.</li>';
   $('log-list').innerHTML = html;
   $('log-list-expired').innerHTML = html;
+  var cancelledLog = $('log-list-cancelled');
+  if (cancelledLog) cancelledLog.innerHTML = html;
 }
 
 /* ---- Screen chunna ---- */
@@ -739,13 +1053,17 @@ function showView(name) {
   $('view-setup').classList.toggle('hidden', name !== 'setup');
   $('view-active').classList.toggle('hidden', name !== 'active');
   $('view-expired').classList.toggle('hidden', name !== 'expired');
+  $('view-cancelled').classList.toggle('hidden', name !== 'cancelled');
 }
 
 function render() {
   renderLog();
   if (!record) { showView('setup'); stopTick(); return; }
   var status = getStatus(record, Date.now());
-  if (status.state === 'expired') {
+  if (status.state === 'cancelled') {
+    showView('cancelled');
+    stopTick();
+  } else if (status.state === 'expired') {
     showView('expired');
     stopTick();
     handleExpiry();
@@ -758,10 +1076,18 @@ function render() {
 }
 
 function renderActiveMeta() {
-  $('m-name').textContent = record.trustedName;
+  var persons = getTrustedPersons(record);
+  $('m-name').textContent = persons.map(function (x) {
+    return x.name + (x.email ? ' (' + x.email + ')' : '');
+  }).join(', ');
   $('m-interval').textContent = record.intervalLabel;
+  $('m-grace').textContent = normalizeGraceMs(record.graceMs) > 0
+    ? (record.graceLabel || formatRemaining(record.graceMs))
+    : 'Koi grace nahi — deadline par foran release';
   $('m-last').textContent = fmtTime(record.lastCheckIn);
-  $('m-expiry').textContent = fmtTime(record.expiresAt);
+  $('m-deadline').textContent = fmtTime(record.expiresAt);
+  $('m-expiry').textContent = fmtTime(getReleaseAt(record)) +
+    (normalizeGraceMs(record.graceMs) > 0 ? ' (grace ke baad)' : '');
   var pill = $('m-autorelease');
   if (sessionKey) {
     pill.textContent = 'ON — page khula raha to message khud khulay ga';
@@ -771,7 +1097,11 @@ function renderActiveMeta() {
     pill.className = 'pill off';
   }
   $('cipher-panel').innerHTML =
-    '<b>trustedName:</b> ' + escapeHtml(record.trustedName) + '<br>' +
+    '<b>trustedPersons:</b> ' + escapeHtml(persons.map(function (x) {
+      return x.name + (x.email ? ' <' + x.email + '>' : '');
+    }).join(', ')) + '<br>' +
+    '<b>graceMs:</b> ' + normalizeGraceMs(record.graceMs) + '<br>' +
+    '<b>emergencyCancel:</b> ' + (record.emergencyCancelHash ? 'ON (sirf PBKDF2 hash save hai)' : 'OFF') + '<br>' +
     '<b>salt:</b> ' + record.salt + '<br>' +
     '<b>iv:</b> ' + record.iv + '<br>' +
     '<b>iterations:</b> ' + record.iterations + '<br>' +
@@ -795,21 +1125,41 @@ function stopTick() {
 function tick() {
   if (!record) return;
   var status = getStatus(record, Date.now());
-  if (status.state === 'expired') { render(); return; }
+  if (status.state === 'expired' || status.state === 'cancelled') { render(); return; }
+  var inGrace = status.state === 'grace';
+  $('grace-banner').classList.toggle('show', inGrace);
+  if (inGrace) {
+    $('grace-banner-text').textContent =
+      'Check-in deadline guzar chuki hai. Grace period mein sirf ' +
+      formatRemaining(status.graceRemainingMs) +
+      ' baqi hai — us ke baad message release ho jayega aur email sab trusted persons ko chala jayega. ' +
+      'Abhi check-in karo, ya emergency cancel code se switch band karo.';
+    if (record.graceWarnedFor !== record.expiresAt) {
+      record.graceWarnedFor = record.expiresAt;
+      saveRecord();
+      addLog('⚠️ Grace period shuru — deadline guzar gayi, release mein ' +
+        formatRemaining(status.graceRemainingMs) + ' baqi hai.');
+    }
+  }
   $('countdown-text').textContent = formatRemaining(status.remainingMs);
+  $('countdown-label').textContent = inGrace ? '⚠️ grace period — release mein baqi' : 'baqi waqt';
+  $('btn-checkin').textContent = inGrace
+    ? '✅ Main theek hoon — ABHI check-in karo (grace chal raha hai)'
+    : '✅ Main theek hoon — Check-in';
   var ring = $('ring');
   ring.style.strokeDasharray = RING_C;
   ring.style.strokeDashoffset = RING_C * (1 - status.fractionLeft);
   ring.className.baseVal = 'ringfg' +
-    (status.fractionLeft <= 0.15 ? ' crit' : status.fractionLeft <= 0.35 ? ' warn' : '');
+    (inGrace || status.fractionLeft <= 0.15 ? ' crit' : status.fractionLeft <= 0.35 ? ' warn' : '');
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
 
 /* ---- Waqt khatam honay par ---- */
 async function handleExpiry() {
   $('expired-sub').textContent =
-    'Timer khatam ho gaya hai aur check-in nahi hua, is liye secret message "' +
-    record.trustedName + '" ke liye khol diya gaya hai.';
+    'Timer aur grace period khatam ho gaya hai aur check-in nahi hua, is liye secret message "' +
+    getTrustedPersons(record).map(function (x) { return x.name; }).join(', ') +
+    '" ke liye khol diya gaya hai.';
   if (!expiryHandled) {
     expiryHandled = true;
     addLog('⏰ Waqt khatam — check-in nahi hua, message release ki haalat mein gaya.');
@@ -833,6 +1183,7 @@ function showReleased() {
   var draft = buildEmailDraft({
     trustedName: record.trustedName,
     trustedEmail: record.trustedEmail,
+    trustedPersons: getTrustedPersons(record),
     message: releasedMessage,
     ownerName: record.owner
   });
@@ -863,22 +1214,37 @@ $('in-password').addEventListener('input', function () {
 $('btn-demo-data').addEventListener('click', function () {
   $('in-name').value = 'Amir Muhammad';
   $('in-email').value = 'amir@example.com';
+  $('in-name2').value = 'Muhammad Jamal';
+  $('in-email2').value = 'jamal@example.com';
+  $('in-name3').value = ''; $('in-email3').value = '';
+  $('in-interval').value = '30000';
+  $('in-grace').value = '10000';
+  $('in-emergency').value = 'CANCEL-1234';
   $('in-message').value =
     'Amir, agar tum ye parh rahay ho to matlab main waqt par check-in nahi kar saka. ' +
     'Meri university ki files mere laptop ke "UET" folder mein hain, woh ghar walon ko de dena. ' +
     'Aur mamo ko kehna ke IK Mobile ka kaam taqreeban tayyar hai. Apna khayal rakhna. — Usman';
-  toast('Demo data bhar diya. Ab apna password likho aur switch ON karo.');
+  toast('Demo data bhar diya: 2 trusted persons, 30 second interval, 10 second grace, emergency code CANCEL-1234 (asal istemal mein ye code badal lena). Ab apna password likho aur switch ON karo.');
 });
 
 /* Switch banana */
 $('btn-create').addEventListener('click', async function () {
   var intervalSelect = $('in-interval');
+  var graceSelect = $('in-grace');
   var input = {
     trustedName: $('in-name').value.trim(),
     trustedEmail: $('in-email').value.trim(),
+    trustedPersons: [
+      { name: $('in-name').value.trim(), email: $('in-email').value.trim() },
+      { name: $('in-name2').value.trim(), email: $('in-email2').value.trim() },
+      { name: $('in-name3').value.trim(), email: $('in-email3').value.trim() }
+    ],
     message: $('in-message').value,
     intervalMs: Number(intervalSelect.value),
     intervalLabel: intervalSelect.options[intervalSelect.selectedIndex].text,
+    graceMs: Number(graceSelect.value),
+    graceLabel: graceSelect.options[graceSelect.selectedIndex].text,
+    emergencyCode: $('in-emergency').value,
     password: $('in-password').value,
     confirm: $('in-confirm').value
   };
@@ -889,22 +1255,34 @@ $('btn-create').addEventListener('click', async function () {
   this.textContent = 'Encrypt ho raha hai…';
   try {
     var encrypted = await encryptSecret(input.password, input.message);
+    var emergencyHash = input.emergencyCode
+      ? await hashEmergencyCode(input.emergencyCode) : null;
     record = createRecord({
       trustedName: input.trustedName,
       trustedEmail: input.trustedEmail,
+      trustedPersons: input.trustedPersons,
       intervalMs: input.intervalMs,
       intervalLabel: input.intervalLabel,
+      graceMs: input.graceMs,
+      graceLabel: input.graceLabel,
+      emergencyCancelHash: emergencyHash,
       encrypted: encrypted,
       now: Date.now()
     });
+    input.emergencyCancelHash = emergencyHash; // server ko sirf hash jayega, code nahi
     sessionKey = encrypted.key;      // sirf memory mein
     releasedMessage = null;
     expiryHandled = false;
     expiryEmailAttempted = false;
     saveRecord();
     try{ await syncSetupToServer(input); }catch(se){ addLog('⚠️ Server sync fail: '+se.message+' — page-open mode chalega.'); toast('Server sync fail hua — status dekho.'); }
-    addLog('🟢 Switch ON hua — trusted person: ' + record.trustedName + ', interval: ' + record.intervalLabel + '.');
+    addLog('🟢 Switch ON hua — trusted persons: ' +
+      getTrustedPersons(record).map(function (x) { return x.name; }).join(', ') +
+      ', interval: ' + record.intervalLabel + ', grace: ' +
+      (record.graceMs ? record.graceLabel : 'koi nahi') +
+      ', emergency cancel: ' + (record.emergencyCancelHash ? 'ON' : 'OFF') + '.');
     $('in-password').value = ''; $('in-confirm').value = ''; $('in-message').value = '';
+    $('in-emergency').value = '';
     toast('Switch ON ho gaya! Message encrypt karke save kar diya.');
     render();
   } catch (e) {
@@ -937,6 +1315,7 @@ $('btn-lock-session').addEventListener('click', function () {
 /* Secret dekho / edit — password lazmi */
 $('btn-show-secret').addEventListener('click', function () {
   $('panel-delete').classList.add('hidden');
+  $('panel-emergency').classList.add('hidden');
   $('panel-secret').classList.toggle('hidden');
   $('pw-view').focus();
 });
@@ -953,9 +1332,17 @@ $('btn-unlock-view').addEventListener('click', async function () {
     sessionKey = result.key;
     showError('view-error', '');
     $('edit-message').value = result.message;
-    $('edit-name').value = record.trustedName;
-    $('edit-email').value = record.trustedEmail;
+    var persons = getTrustedPersons(record);
+    $('edit-name').value = persons[0] ? persons[0].name : '';
+    $('edit-email').value = persons[0] ? persons[0].email : '';
+    $('edit-name2').value = persons[1] ? persons[1].name : '';
+    $('edit-email2').value = persons[1] ? persons[1].email : '';
+    $('edit-name3').value = persons[2] ? persons[2].name : '';
+    $('edit-email3').value = persons[2] ? persons[2].email : '';
     $('edit-interval').value = String(record.intervalMs);
+    $('edit-grace').value = String(normalizeGraceMs(record.graceMs));
+    $('edit-emergency').value = '';
+    $('edit-emergency-remove').checked = false;
     $('edit-box').classList.remove('hidden');
     renderActiveMeta();
     addLog('🔑 Password sahi — secret decrypt karke dikhaya gaya.');
@@ -968,15 +1355,32 @@ $('btn-unlock-view').addEventListener('click', async function () {
 });
 $('btn-save-edit').addEventListener('click', async function () {
   var newMessage = $('edit-message').value;
-  if (newMessage.trim().length < 5) {
-    showError('view-error', 'Message kam az kam 5 characters ka rakho.');
-    return;
-  }
+  var editPersons = [
+    { name: $('edit-name').value.trim(), email: $('edit-email').value.trim() },
+    { name: $('edit-name2').value.trim(), email: $('edit-email2').value.trim() },
+    { name: $('edit-name3').value.trim(), email: $('edit-email3').value.trim() }
+  ];
+  var editErrors = validateSetup({
+    trustedPersons: editPersons, message: newMessage,
+    intervalMs: Number($('edit-interval').value),
+    graceMs: Number($('edit-grace').value),
+    emergencyCode: $('edit-emergency').value,
+    password: 'edit-check-123', confirm: 'edit-check-123'
+  });
+  if (editErrors.length) { showError('view-error', editErrors.join(' ')); return; }
   var enc = await encryptWithKey(sessionKey, newMessage); // naya IV, wohi key
   record.iv = enc.iv;
   record.ciphertext = enc.ciphertext;
-  record.trustedName = $('edit-name').value.trim() || record.trustedName;
-  record.trustedEmail = $('edit-email').value.trim();
+  record.trustedPersons = normalizeTrustedPersons(editPersons);
+  record.trustedName = record.trustedPersons[0].name;
+  record.trustedEmail = record.trustedPersons[0].email;
+  record.graceMs = normalizeGraceMs(Number($('edit-grace').value));
+  record.graceLabel = $('edit-grace').options[$('edit-grace').selectedIndex].text;
+  record.releaseAt = getReleaseAt(record);
+  if ($('edit-emergency-remove').checked) delete record.emergencyCancelHash;
+  else if ($('edit-emergency').value)
+    record.emergencyCancelHash = await hashEmergencyCode($('edit-emergency').value);
+  $('edit-emergency').value = '';
   var newInterval = Number($('edit-interval').value);
   if (newInterval !== record.intervalMs) {
     record.intervalMs = newInterval;
@@ -984,18 +1388,105 @@ $('btn-save-edit').addEventListener('click', async function () {
     record = applyCheckIn(record, Date.now()); // interval badla to timer abhi se
   }
   saveRecord();
+  try { await syncEditToServer(newMessage); }
+  catch (se) { addLog('⚠️ Server par edit sync fail: ' + se.message + ' — local save ho gaya hai, server ke liye naya Worker deploy check karo.'); }
   showError('view-error', '');
   var ok = $('edit-ok');
   ok.textContent = '✅ Save ho gaya — message dobara encrypt karke ciphertext update kar diya.';
   ok.style.display = 'block';
-  addLog('✏️ Secret edit hua aur dobara encrypt karke save hua.');
-  renderActiveMeta();
-  tick();
+  addLog('✏️ Secret edit hua aur dobara encrypt karke save hua. Trusted persons: ' +
+    getTrustedPersons(record).length + ', grace: ' + (record.graceMs ? record.graceLabel : 'koi nahi') + '.');
+  render();
+});
+
+/* Emergency cancel — alag code, hash se jaanch */
+async function doEmergencyCancel(code, errorId) {
+  if (!record) return;
+  if (!record.emergencyCancelHash) {
+    showError(errorId, '❌ Is switch par emergency cancel code set hi nahi hai. Password se vault delete ya check-in istemal karo.');
+    return;
+  }
+  var ok = await verifyEmergencyCode(code, record.emergencyCancelHash);
+  if (!ok) {
+    showError(errorId, '❌ Ghalat emergency code — switch cancel nahi hua.');
+    addLog('⛔ Ghalat emergency code se cancel ki koshish — fail.');
+    return;
+  }
+  showError(errorId, '');
+  lastEmergencyCode = code;
+  record = applyEmergencyCancel(record, Date.now());
+  saveRecord();
+  sessionKey = null;
+  releasedMessage = null;
+  stopTick();
+  addLog('🛑 Emergency cancel code sahi — switch cancel ho gaya, message release nahi hoga.');
+  var serverNote = 'Server URL save nahi tha, is liye sirf ye browser wala switch cancel hua hai.';
+  if (serverUrl()) {
+    try {
+      var via = await serverCancelSwitch(code);
+      serverNote = 'Server par bhi switch cancel ho gaya (' + via + ') — page band honay par bhi email nahi jayega.';
+      addLog('☁️ Server par bhi switch cancel ho gaya.');
+    } catch (se) {
+      serverNote = '⚠️ Is browser mein switch cancel hai, lekin server cancel FAIL hua: ' + se.message +
+        ' — server wala switch ab bhi email bhej sakta hai. Neeche dobara try karo.';
+      addLog('⚠️ Server cancel fail: ' + se.message);
+    }
+  }
+  $('cancelled-sub').textContent =
+    'Emergency cancel code sahi tha, is liye switch band kar diya gaya hai. Message release nahi hoga. ' + serverNote;
+  toast('Switch cancel ho gaya. Message release nahi hoga.');
+  render();
+}
+$('btn-show-emergency').addEventListener('click', function () {
+  $('panel-secret').classList.add('hidden');
+  $('panel-delete').classList.add('hidden');
+  $('panel-emergency').classList.toggle('hidden');
+  $('pw-emergency').focus();
+});
+$('btn-close-emergency').addEventListener('click', function () {
+  $('panel-emergency').classList.add('hidden');
+  $('pw-emergency').value = '';
+  showError('emergency-error', '');
+});
+$('btn-emergency-cancel').addEventListener('click', function () {
+  doEmergencyCancel($('pw-emergency').value, 'emergency-error');
+});
+$('btn-emergency-cancel-expired').addEventListener('click', function () {
+  doEmergencyCancel($('pw-emergency-expired').value, 'emergency-expired-error');
+});
+$('btn-retry-server-cancel').addEventListener('click', async function () {
+  var code = $('pw-emergency-retry').value || lastEmergencyCode;
+  if (!serverUrl()) { toast('Server URL save nahi hai — server par kuch cancel karnay ko nahi.'); return; }
+  if (!code) { toast('Emergency code likho, phir dobara try karo.'); return; }
+  if (record && record.emergencyCancelHash &&
+      !(await verifyEmergencyCode(code, record.emergencyCancelHash))) {
+    toast('Ghalat emergency code — server cancel nahi hua.');
+    addLog('⛔ Ghalat emergency code se server cancel ki koshish — fail.');
+    return;
+  }
+  try {
+    var via = await serverCancelSwitch(code);
+    lastEmergencyCode = code;
+    $('cancelled-sub').textContent =
+      'Emergency cancel code sahi tha, switch band hai. Server par bhi switch cancel ho gaya (' + via + ') — email nahi jayega.';
+    addLog('☁️ Server par switch cancel ho gaya (dobara try par).');
+    toast('Server par bhi switch cancel ho gaya.');
+  } catch (se) {
+    addLog('⚠️ Server cancel dobara fail: ' + se.message);
+    toast('Server cancel fail hua: ' + se.message);
+  }
+});
+$('btn-cancelled-new').addEventListener('click', function () {
+  if (confirm('Pakka? Cancel shuda vault delete ho jayega aur naya switch bananay ki screen ayegi.')) {
+    wipeVault('🗑️ Cancel shuda vault delete karke naya switch bananay ki tayyari.');
+    toast('Sab saaf ho gaya. Ab naya switch banao.');
+  }
 });
 
 /* Delete — password lazmi */
 $('btn-show-delete').addEventListener('click', function () {
   $('panel-secret').classList.add('hidden');
+  $('panel-emergency').classList.add('hidden');
   $('panel-delete').classList.toggle('hidden');
   $('pw-delete').focus();
 });
@@ -1019,6 +1510,7 @@ function wipeVault(logMsg) {
   localStorage.removeItem(DMS_STORAGE_KEY);
   record = null;
   sessionKey = null;
+  lastEmergencyCode = null;
   releasedMessage = null;
   expiryHandled = false;
     expiryEmailAttempted = false;
@@ -1064,6 +1556,8 @@ $('btn-rearm').addEventListener('click', async function () {
     expiryEmailAttempted = false;
     record = applyCheckIn(record, Date.now());
     saveRecord();
+    try { await syncCheckinToServer(); }
+    catch (se) { addLog('⚠️ Server check-in (re-arm) fail: ' + se.message); }
     showError('rearm-error', '');
     addLog('✅ Owner wapas aa gaya — password ke saath switch dobara active hua.');
     toast('Khush aamdeed! Switch dobara active hai, timer shuru.');
@@ -1115,29 +1609,51 @@ function emailStatus(msg) {
 }
 async function sendReleasedEmail(reason) {
   var cfg = loadEmailConfig();
-  var toEmail = (cfg && cfg.toEmail) || (record && record.trustedEmail) || '';
+  var recipients = record ? getTrustedPersons(record).filter(function (x) { return !!x.email; }) : [];
+  if (!recipients.length && cfg && cfg.toEmail)
+    recipients = [{ name: record ? record.trustedName : 'Dost', email: cfg.toEmail }];
   if (!isEmailConfigured(cfg)) {
     emailStatus('Email nahi gaya — EmailJS settings save nahi hain. Neeche draft/mailto istemal karo.');
     return { ok: false };
   }
-  if (record && record.emailSentFor === record.expiresAt && reason === 'expiry') {
-    emailStatus('Email pehlay hi bheja ja chuka hai is expiry ke liye — dobara nahi bheja.');
+  if (!recipients.length) {
+    emailStatus('Email nahi gaya — kisi trusted person ka email save nahi hai. Draft/mailto istemal karo.');
+    return { ok: false };
+  }
+  var alreadySent = (record && record.emailSentFor === record.expiresAt && Array.isArray(record.emailSentTo))
+    ? record.emailSentTo : [];
+  var pending = recipients.filter(function (x) {
+    return alreadySent.map(function (e) { return e.toLowerCase(); }).indexOf(x.email.toLowerCase()) === -1;
+  });
+  if (reason === 'expiry' && !pending.length) {
+    emailStatus('Email sab trusted persons ko pehlay hi bheja ja chuka hai is expiry ke liye — dobara nahi bheja.');
     return { ok: true, duplicate: true };
   }
   var params = buildEmailJsParams({
-    toEmail: toEmail, trustedName: record ? record.trustedName : '',
+    toEmail: recipients[0].email, trustedName: recipients[0].name,
     ownerName: record ? record.owner : DMS_OWNER, message: releasedMessage || ''
   });
-  emailStatus('Email bheja ja raha hai ' + toEmail + ' ko…');
-  var result = await sendEmailViaEmailJs(cfg, params);
-  if (result.ok) {
-    emailStatus('✅ Email chala gaya ' + toEmail + ' ko (EmailJS status ' + (result.status || 200) + ').');
-    if (record && reason === 'expiry') { record.emailSentFor = record.expiresAt; saveRecord(); }
-    toast('Email chala gaya trusted person ko!');
-  } else {
-    emailStatus('❌ Email FAIL hua: ' + result.error + ' — settings check karo, draft/mailto istemal karo.');
-    toast('Email fail hua — status log dekho.');
+  emailStatus('Email bheja ja raha hai ' + pending.length + ' trusted person(s) ko: ' +
+    pending.map(function (x) { return x.email; }).join(', ') + ' …');
+  var result = await sendEmailToAllViaEmailJs(cfg, recipients, params, null,
+    reason === 'expiry' ? alreadySent : []);
+  result.results.forEach(function (r) {
+    if (r.skipped) emailStatus('↷ ' + r.toEmail + ' ko pehlay ja chuka tha — dobara nahi bheja.');
+    else if (r.ok) emailStatus('✅ Email chala gaya ' + r.toEmail + ' ko (EmailJS status ' + (r.status || 200) + ').');
+    else emailStatus('❌ Email FAIL hua ' + r.toEmail + ' ko: ' + r.error);
+  });
+  if (record && reason === 'expiry') {
+    record.emailSentFor = record.expiresAt;
+    var union = alreadySent.slice();
+    result.sentTo.forEach(function (e) {
+      if (union.map(function (x) { return x.toLowerCase(); }).indexOf(e.toLowerCase()) === -1) union.push(e);
+    });
+    record.emailSentTo = union;
+    saveRecord();
   }
+  if (result.ok) toast('Email sab trusted persons ko chala gaya!');
+  else if (result.sentTo.length) toast('Kuch emails gaye, kuch fail — status log dekho.');
+  else toast('Email fail hua — status log dekho.');
   return result;
 }
 $('btn-save-cfg').addEventListener('click', function () {
@@ -1198,17 +1714,49 @@ async function syncSetupToServer(input){
   var c=ensureServerIdentity();
   var j=await serverFetch('/setup',{method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({id:c.id,token:c.token,trustedName:input.trustedName,trustedEmail:input.trustedEmail,
+      trustedPersons:input.trustedPersons,graceMs:input.graceMs,
+      emergencyCancelHash:input.emergencyCancelHash||null,
       ownerName:DMS_OWNER,message:input.message,intervalMs:input.intervalMs})});
-  $('server-status-text').textContent='Server status: switch server par save hai. Aakhri check-in '+fmtTime(j.lastCheckIn)+', deadline '+fmtTime(j.expiresAt)+'. Page band ho tab bhi cron email bhejega.';
+  $('server-status-text').textContent='Server status: switch server par save hai. Aakhri check-in '+fmtTime(j.lastCheckIn)+', deadline '+fmtTime(j.expiresAt)+
+    (j.releaseAt&&j.releaseAt!==j.expiresAt?', grace ke baad release '+fmtTime(j.releaseAt):'')+
+    '. Page band ho tab bhi cron email sab trusted persons ko bhejega.';
   addLog('☁️ Switch server par bhi save hua — page band honay par bhi email jayega.');
   return j;
+}
+async function syncEditToServer(message){
+  if(!serverUrl()||!record) return null;
+  var c=ensureServerIdentity();
+  var j=await serverFetch('/update',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({id:c.id,token:c.token,trustedPersons:getTrustedPersons(record),
+      graceMs:normalizeGraceMs(record.graceMs),intervalMs:record.intervalMs,
+      emergencyCancelHash:record.emergencyCancelHash||null,
+      ownerName:DMS_OWNER,message:message})});
+  $('server-status-text').textContent='Server status: edit server par bhi save ho gaya. Deadline '+fmtTime(j.expiresAt)+
+    (j.releaseAt&&j.releaseAt!==j.expiresAt?', grace ke baad release '+fmtTime(j.releaseAt):'')+'.';
+  addLog('☁️ Edit server par bhi save hua.');
+  return j;
+}
+async function serverCancelSwitch(code){
+  var c=ensureServerIdentity();
+  try{
+    await serverFetch('/cancel',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({id:c.id,emergencyCode:code})});
+    return 'emergency code se';
+  }catch(e1){
+    if(/nahi mila/.test(e1.message)) return 'server par switch pehlay hi nahi tha';
+    /* Purana Worker ho to /cancel nahi hoga — token se delete fallback hai */
+    await serverFetch('/delete',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({id:c.id,token:c.token})});
+    return 'token delete se (purana Worker)';
+  }
 }
 async function syncCheckinToServer(){
   if(!serverUrl()) return null;
   var c=ensureServerIdentity();
   var j=await serverFetch('/checkin',{method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({id:c.id,token:c.token})});
-  $('server-status-text').textContent='Server status: check-in server tak pohanch gaya. Deadline ab '+fmtTime(j.expiresAt)+' hai.';
+  $('server-status-text').textContent='Server status: check-in server tak pohanch gaya. Deadline ab '+fmtTime(j.expiresAt)+
+    (j.releaseAt&&j.releaseAt!==j.expiresAt?', grace ke baad release '+fmtTime(j.releaseAt):'')+' hai.';
   return j;
 }
 async function refreshServerStatus(){
@@ -1216,7 +1764,12 @@ async function refreshServerStatus(){
   var c=ensureServerIdentity();
   try{
     var j=await serverFetch('/status?id='+encodeURIComponent(c.id));
-    $('server-status-text').textContent='Server status: '+j.state+' | Aakhri check-in '+fmtTime(j.lastCheckIn)+' | Deadline '+fmtTime(j.expiresAt)+(j.sentAt?' | Email gaya '+fmtTime(j.sentAt):'');
+    $('server-status-text').textContent='Server status: '+j.state+
+      (j.state==='grace'?' (⚠️ grace period chal raha hai — abhi check-in karo!)':'')+
+      ' | Trusted persons: '+((j.trustedPersons||[]).map(function(x){return x.name;}).join(', ')||j.trustedName||'—')+
+      ' | Aakhri check-in '+fmtTime(j.lastCheckIn)+' | Deadline '+fmtTime(j.expiresAt)+
+      (j.releaseAt&&j.releaseAt!==j.expiresAt?' | Grace ke baad release '+fmtTime(j.releaseAt):'')+
+      (j.sentAt?' | Email gaya '+fmtTime(j.sentAt):'');
   }catch(e){
     $('server-status-text').textContent='Server status: abhi server par switch nahi mila ('+e.message+'). Naya switch banao to server par save ho jayega.';
   }
