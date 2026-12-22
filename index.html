@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dead Man's Switch — Digital Wasiyat | Usman Akbar 24MDBCS675</title>
+<style>
+  :root{
+    --bg:#071426; --bg2:#0a1f3a; --card:#0d2440; --card2:#102c4e;
+    --line:#1d4066; --text:#e8f2fb; --muted:#9db8d2; --teal:#14b8a6;
+    --teal2:#2dd4bf; --amber:#f59e0b; --red:#f43f5e; --green:#22c55e;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--text);
+    font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(20,184,166,.22), transparent 60%),
+      radial-gradient(800px 500px at -10% 20%, rgba(37,99,235,.25), transparent 60%),
+      linear-gradient(160deg, var(--bg), var(--bg2));
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 48px}
+  header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .logo{
+    width:62px;height:62px;border-radius:16px;flex:0 0 auto;
+    background:linear-gradient(145deg,#0f766e,#155e75);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 28px rgba(20,184,166,.35);
+  }
+  h1{margin:0;font-size:clamp(26px,4vw,38px);letter-spacing:.2px}
+  h1 .accent{color:var(--teal2)}
+  .subtitle{color:var(--muted);margin-top:4px;font-size:15px}
+  .badge{
+    margin-left:auto;background:rgba(20,184,166,.14);border:1px solid rgba(45,212,191,.45);
+    color:#99f6e4;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;text-align:center;
+  }
+  .grid{display:grid;grid-template-columns:1.25fr .9fr;gap:18px;margin-top:20px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}.badge{margin-left:0}}
+  .card{
+    background:linear-gradient(165deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;box-shadow:0 14px 34px rgba(0,0,0,.35);
+  }
+  .card h2{margin:0 0 6px;font-size:20px}
+  .card h3{margin:0 0 8px;font-size:16px;color:#c9e7ff}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  label{display:block;font-size:13px;font-weight:600;color:#c9e7ff;margin:14px 0 6px}
+  input,select,textarea{
+    width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);
+    background:#081a30;color:var(--text);font-size:15px;font-family:inherit;outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,184,166,.22)}
+  textarea{resize:vertical;min-height:96px;line-height:1.55}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:560px){.row{grid-template-columns:1fr}}
+  button,.btn{
+    display:inline-block;border:0;cursor:pointer;text-decoration:none;text-align:center;
+    padding:13px 20px;border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;
+    transition:transform .08s ease, filter .15s ease;
+  }
+  button:hover,.btn:hover{filter:brightness(1.1)}
+  button:active{transform:scale(.985)}
+  .primary{background:linear-gradient(135deg,#0d9488,#14b8a6);color:#04241f;width:100%;margin-top:18px;font-size:16px}
+  .ghost{background:#0a213c;color:#c9e7ff;border:1px solid var(--line)}
+  .danger{background:rgba(244,63,94,.14);color:#fda4af;border:1px solid rgba(244,63,94,.5)}
+  .amberbtn{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.55)}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .btnrow button,.btnrow .btn{flex:1;min-width:150px}
+  .steps{display:grid;gap:12px;margin-top:14px}
+  .step{display:flex;gap:12px;align-items:flex-start;background:rgba(8,26,48,.55);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .stepnum{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+    background:rgba(20,184,166,.18);border:1px solid var(--teal);color:var(--teal2);
+    display:flex;align-items:center;justify-content:center;font-weight:800;
+  }
+  .step p{margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+  .step b{font-size:15px}
+  .honest{
+    margin-top:18px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.09);
+    border-radius:var(--radius);padding:16px 20px;
+  }
+  .honest h3{margin:0 0 8px;color:#fcd34d;font-size:16px}
+  .honest ul{margin:0;padding-left:20px;color:#fde9c8;font-size:14px;line-height:1.65}
+  .error{
+    display:none;margin-top:14px;background:rgba(244,63,94,.13);border:1px solid rgba(244,63,94,.55);
+    color:#fecdd3;border-radius:10px;padding:11px 14px;font-size:14px;line-height:1.55;
+  }
+  .ok{
+    display:none;margin-top:14px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.5);
+    color:#bbf7d0;border-radius:10px;padding:11px 14px;font-size:14px;line-height:1.55;
+  }
+  /* Countdown */
+  .countwrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .ringbox{position:relative;width:210px;height:210px;flex:0 0 auto;margin:0 auto}
+  .ringbox svg{transform:rotate(-90deg)}
+  .ringbg{fill:none;stroke:#14304f;stroke-width:14}
+  .ringfg{fill:none;stroke:var(--teal);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .4s linear, stroke .3s}
+  .ringfg.warn{stroke:var(--amber)} .ringfg.crit{stroke:var(--red)}
+  .ringtext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px}
+  .ringtext .big{font-size:27px;font-weight:800;line-height:1.15}
+  .ringtext .lbl{color:var(--muted);font-size:12px;margin-top:5px;letter-spacing:.6px;text-transform:uppercase}
+  .meta{flex:1;min-width:240px}
+  .meta table{width:100%;border-collapse:collapse;font-size:14px}
+  .meta td{padding:8px 4px;border-bottom:1px solid rgba(29,64,102,.6);vertical-align:top}
+  .meta td:first-child{color:var(--muted);width:44%}
+  .pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700}
+  .pill.on{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.5)}
+  .pill.off{background:rgba(245,158,11,.14);color:#fcd34d;border:1px solid rgba(245,158,11,.5)}
+  .checkin{
+    width:100%;margin-top:20px;padding:19px;font-size:19px;color:#03251f;
+    background:linear-gradient(135deg,#2dd4bf,#14b8a6);
+    box-shadow:0 12px 30px rgba(20,184,166,.35);
+  }
+  .mono{
+    font-family:Consolas,"Courier New",monospace;font-size:12px;word-break:break-all;
+    background:#061627;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.7;color:#7dd3fc;
+  }
+  .mono b{color:#99f6e4}
+  .log{list-style:none;margin:0;padding:0;font-size:13.5px}
+  .log li{padding:8px 2px;border-bottom:1px solid rgba(29,64,102,.55);display:flex;gap:10px}
+  .log .t{color:var(--muted);flex:0 0 auto;font-family:Consolas,monospace;font-size:12px;padding-top:1px}
+  .strength{height:8px;border-radius:99px;background:#14304f;margin-top:8px;overflow:hidden}
+  .strength div{height:100%;width:0;background:var(--red);transition:width .25s,background .25s}
+  .expired-banner{
+    border:1px solid rgba(244,63,94,.6);background:linear-gradient(160deg,rgba(244,63,94,.18),rgba(245,158,11,.10));
+    border-radius:var(--radius);padding:22px;margin-top:20px;
+  }
+  .expired-banner h2{margin:0 0 6px;color:#fda4af;font-size:24px}
+  .messagebox{
+    background:#081a30;border:1px solid rgba(45,212,191,.45);border-radius:12px;
+    padding:18px;font-size:16px;line-height:1.75;white-space:pre-wrap;margin-top:14px;
+  }
+  .hidden{display:none !important}
+  footer{margin-top:26px;color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#0d2b26;border:1px solid var(--teal);color:#ccfbf1;padding:13px 22px;border-radius:12px;
+    font-weight:600;font-size:14.5px;opacity:0;pointer-events:none;transition:all .3s;z-index:50;
+    box-shadow:0 14px 34px rgba(0,0,0,.5);max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2.5 4.5 5.2v6.1c0 4.8 3.2 8.4 7.5 10.2 4.3-1.8 7.5-5.4 7.5-10.2V5.2L12 2.5Z" fill="#ccfbf1" opacity=".92"/>
+        <path d="M12 7v5l3.2 2" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Dead Man's Switch <span class="accent">— Digital Wasiyat</span></h1>
+      <div class="subtitle">Agar main waqt par check-in na karoon, to mera secret message mere bharosay walay banday ke liye khul jaye.</div>
+    </div>
+    <div class="badge">Usman Akbar<br>24MDBCS675 · UET Mardan</div>
+  </header>
+
+  <!-- ============ SETUP VIEW ============ -->
+  <section id="view-setup">
+    <div class="grid">
+      <div class="card">
+        <h2>Naya switch banao</h2>
+        <p class="muted small" style="margin:0">Secret message tumharay browser mein hi <b>AES-GCM</b> se encrypt hoga — server ko kabhi plain message nahi milta. Plain message kahin save nahi hota — sirf ciphertext save hota hai.</p>
+
+        <label for="in-name">Bharosay wala banda (trusted person) ka naam *</label>
+        <input id="in-name" type="text" placeholder="Masalan: Amir Muhammad" autocomplete="off">
+
+        <label for="in-email">Us ka email (email draft ke liye, optional)</label>
+        <input id="in-email" type="email" placeholder="masalan: dost@example.com" autocomplete="off">
+
+        <label for="in-message">Secret message / wasiyat *</label>
+        <textarea id="in-message" placeholder="Yahan woh message likho jo waqt khatam honay par khulay ga..."></textarea>
+
+        <label for="in-interval">Check-in interval — kitnay waqt mein "Main theek hoon" dabana hai? *</label>
+        <select id="in-interval">
+          <option value="30000" selected>Demo — 30 second (sir ko dikhanay ke liye)</option>
+          <option value="120000">Demo — 2 minute</option>
+          <option value="3600000">1 ghanta</option>
+          <option value="86400000">1 din</option>
+          <option value="259200000">3 din</option>
+          <option value="604800000">7 din</option>
+          <option value="2592000000">30 din</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label for="in-password">Password * (kam az kam 8 characters)</label>
+            <input id="in-password" type="password" placeholder="Mazboot password" autocomplete="new-password">
+            <div class="strength"><div id="strength-bar"></div></div>
+            <div class="small muted" id="strength-text" style="margin-top:5px">Password ki taqat yahan nazar aye gi.</div>
+          </div>
+          <div>
+            <label for="in-confirm">Password dobara likho *</label>
+            <input id="in-confirm" type="password" placeholder="Wohi password phir se" autocomplete="new-password">
+          </div>
+        </div>
+
+        <div class="error" id="setup-error"></div>
+        <button class="primary" id="btn-create" type="button">🔒 Encrypt karke switch ON karo</button>
+        <div class="btnrow">
+          <button class="ghost" id="btn-demo-data" type="button">Demo data bharo (sirf naam + message)</button>
+        </div>
+        <p class="small muted" style="margin-top:12px">⚠️ Password bhool gaye to message wapas nahi milega. Koi backdoor nahi hai — yehi asal security hai.</p>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>Ye kaam kaisay karta hai?</h3>
+          <div class="steps">
+            <div class="step"><div class="stepnum">1</div><div><b>Message encrypt hota hai</b>
+              <p>Password se PBKDF2 (150,000 rounds) ke zariye key banti hai, phir AES-GCM-256 se message encrypt hota hai. localStorage mein sirf ciphertext, salt aur IV save hotay hain.</p></div></div>
+            <div class="step"><div class="stepnum">2</div><div><b>Timer chalta hai</b>
+              <p>Har interval ke andar "Main theek hoon" dabao to timer dobara shuru. Na dabao to waqt khatam samjha jata hai.</p></div></div>
+            <div class="step"><div class="stepnum">3</div><div><b>Waqt khatam = message khul gaya</b>
+              <p>Trusted person ke naam par message khul jata hai aur email ka tayyar draft mil jata hai (copy ya mailto).</p></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3>Security features</h3>
+          <p class="small muted" style="line-height:1.8;margin:0">
+            • AES-GCM-256 — encryption + tamper detection (auth tag)<br>
+            • PBKDF2-SHA256, 150,000 iterations — password guessing slow<br>
+            • Har dafa naya random salt (16 byte) aur IV (12 byte)<br>
+            • Ghalat password = decryption fail, koi aadha message nahi<br>
+            • GitHub Pages par hosted (HTTPS) — data server par nahi, sirf tumharay browser mein rehta hai
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVE VIEW ============ -->
+  <section id="view-active" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h2>⏳ Countdown chal raha hai</h2>
+        <p class="muted small" style="margin:0 0 16px">Waqt khatam honay se pehlay check-in karo, warna message khul jaye ga.</p>
+        <div class="countwrap">
+          <div class="ringbox">
+            <svg width="210" height="210" viewBox="0 0 210 210">
+              <circle class="ringbg" cx="105" cy="105" r="92"></circle>
+              <circle class="ringfg" id="ring" cx="105" cy="105" r="92"></circle>
+            </svg>
+            <div class="ringtext">
+              <div class="big" id="countdown-text">--:--</div>
+              <div class="lbl">baqi waqt</div>
+            </div>
+          </div>
+          <div class="meta">
+            <table>
+              <tr><td>Trusted person</td><td><b id="m-name">—</b></td></tr>
+              <tr><td>Interval</td><td id="m-interval">—</td></tr>
+              <tr><td>Aakhri check-in</td><td id="m-last">—</td></tr>
+              <tr><td>Message khulay ga</td><td id="m-expiry">—</td></tr>
+              <tr><td>Auto-release</td><td><span class="pill on" id="m-autorelease">ON</span></td></tr>
+            </table>
+          </div>
+        </div>
+        <button class="checkin" id="btn-checkin" type="button">✅ Main theek hoon — Check-in</button>
+        <p class="small muted" style="text-align:center;margin:10px 0 0">Check-in dabate hi timer dobara poora interval se shuru ho jaye ga.</p>
+        <div class="btnrow">
+          <button class="ghost" id="btn-show-secret" type="button">🔑 Secret dekho / edit karo</button>
+          <button class="amberbtn" id="btn-lock-session" type="button">Session lock karo</button>
+          <button class="danger" id="btn-show-delete" type="button">Vault delete karo</button>
+        </div>
+
+        <!-- Password panel: view / edit -->
+        <div id="panel-secret" class="hidden" style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">
+          <h3>Password daalo — secret dekhnay / edit karnay ke liye</h3>
+          <label for="pw-view">Password</label>
+          <input id="pw-view" type="password" placeholder="Apna password likho" autocomplete="current-password">
+          <div class="error" id="view-error"></div>
+          <div class="btnrow">
+            <button class="ghost" id="btn-unlock-view" type="button">Decrypt karo</button>
+            <button class="ghost" id="btn-cancel-view" type="button">Band karo</button>
+          </div>
+          <div id="edit-box" class="hidden">
+            <label for="edit-message">Secret message (edit karke save kar saktay ho)</label>
+            <textarea id="edit-message"></textarea>
+            <div class="row">
+              <div>
+                <label for="edit-name">Trusted person ka naam</label>
+                <input id="edit-name" type="text">
+              </div>
+              <div>
+                <label for="edit-email">Trusted person ka email</label>
+                <input id="edit-email" type="email">
+              </div>
+            </div>
+            <label for="edit-interval">Interval (badlo gay to timer abhi se dobara shuru hoga)</label>
+            <select id="edit-interval">
+              <option value="30000">Demo — 30 second</option>
+              <option value="120000">Demo — 2 minute</option>
+              <option value="3600000">1 ghanta</option>
+              <option value="86400000">1 din</option>
+              <option value="259200000">3 din</option>
+              <option value="604800000">7 din</option>
+              <option value="2592000000">30 din</option>
+            </select>
+            <div class="ok" id="edit-ok"></div>
+            <button class="primary" id="btn-save-edit" type="button">💾 Save karo (dobara encrypt hoga)</button>
+          </div>
+        </div>
+
+        <!-- Password panel: delete -->
+        <div id="panel-delete" class="hidden" style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">
+          <h3 style="color:#fda4af">Vault delete karna hai? Password lazmi hai.</h3>
+          <label for="pw-delete">Password</label>
+          <input id="pw-delete" type="password" placeholder="Apna password likho" autocomplete="current-password">
+          <div class="error" id="delete-error"></div>
+          <div class="btnrow">
+            <button class="danger" id="btn-confirm-delete" type="button">Haan, hamesha ke liye delete karo</button>
+            <button class="ghost" id="btn-cancel-delete" type="button">Nahi, rehne do</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>🔐 localStorage mein asal mein kya save hai?</h3>
+          <p class="small muted" style="margin:0 0 10px">Ye wohi data hai jo browser mein save hai. Ghaur karo — message nazar nahi aa raha, sirf ciphertext hai:</p>
+          <div class="mono" id="cipher-panel">—</div>
+          <p class="small muted" style="margin:10px 0 0">Naam aur email plain metadata hain (draft ke liye). Secret message hamesha encrypted hai.</p>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3>📋 Activity log</h3>
+          <ul class="log" id="log-list"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXPIRED VIEW ============ -->
+  <section id="view-expired" class="hidden">
+    <div class="expired-banner">
+      <h2>🔓 Waqt khatam — check-in nahi hua</h2>
+      <p class="muted" style="margin:0" id="expired-sub">Timer khatam ho gaya hai, is liye secret message trusted person ke liye khol diya gaya hai.</p>
+
+      <div id="release-locked" class="hidden" style="margin-top:16px">
+        <p style="line-height:1.7;margin:0">
+          Is browser demo mein message decrypt karnay ke liye password chahiye, kyunke page dobara khula hai aur
+          decryption key memory mein nahi rahi. <b>Asal system mein server release key apnay paas rakhta hai</b> aur
+          waqt khatam honay par khud email bhej deta hai — trusted person ko password ki zaroorat nahi parti.
+        </p>
+        <label for="pw-release">Password daalo — message release karnay ke liye</label>
+        <input id="pw-release" type="password" placeholder="Password likho" autocomplete="current-password">
+        <div class="error" id="release-error"></div>
+        <div class="btnrow">
+          <button class="ghost" id="btn-release" type="button">🔓 Message release karo</button>
+        </div>
+      </div>
+
+      <div id="release-open" class="hidden">
+        <div class="messagebox" id="released-message"></div>
+
+        <h3 style="margin:22px 0 6px;color:#c9e7ff">✉️ Tayyar email draft</h3>
+        <p class="small" style="color:#fcd34d;margin:0 0 10px;line-height:1.65">
+          ⚠️ Sach ye hai: <b>ye email khud nahi gaya.</b> Browser email nahi bhej sakta — asal system mein server bhejega.
+          Yahan wohi draft tayyar hai jo server bhejta. Copy karo, ya mailto se apnay email app mein kholo.
+        </p>
+        <textarea id="email-draft" readonly style="min-height:190px"></textarea>
+        <div class="btnrow">
+          <button class="ghost" id="btn-copy-draft" type="button">📋 Draft copy karo</button>
+          <a class="btn ghost" id="btn-mailto" href="#">✉️ Email app mein kholo (mailto)</a>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;border-top:1px solid rgba(244,63,94,.4);padding-top:16px">
+        <h3 style="color:#c9e7ff;margin:0 0 6px">Owner wapas aa gaya hai?</h3>
+        <p class="small muted" style="margin:0">Password daal kar switch dobara active kar saktay ho. Timer abhi se dobara shuru hoga.</p>
+        <label for="pw-rearm">Password</label>
+        <input id="pw-rearm" type="password" placeholder="Apna password likho" autocomplete="current-password">
+        <div class="error" id="rearm-error"></div>
+        <div class="btnrow">
+          <button class="ghost" id="btn-rearm" type="button">✅ Main wapas aa gaya hoon — dobara active karo</button>
+          <button class="danger" id="btn-wipe-expired" type="button">Sab delete karke naya banao</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>📋 Activity log</h3>
+      <ul class="log" id="log-list-expired"></ul>
+    </div>
+  </section>
+
+  <div class="honest">
+    <h3>⚠️ Imandaarana hadood (honest limits) — sir ko ye zaroor batana</h3>
+    <ul>
+      <li><b>Ye browser-only demo hai.</b> Asal email bhejna server ka kaam hai — yahan email ka tayyar draft milta hai, email khud nahi jata. Jhooti "email bhej diya" wali baat nahi hai.</li>
+      <li><b>Auto-release tab hota hai jab page khula ho</b> aur session key memory mein ho. Page band karke dobara kholo to release ke liye password chahiye hoga. Asal system mein server key rakhta hai, is liye ye masla nahi hota.</li>
+      <li><b>Website online hai, lekin data isi browser ke localStorage mein hai.</b> Server par kuch save nahi hota. Browser data clear karo ya doosra device/browser kholo to vault nahi milega.</li>
+      <li><b>Check-in button wohi daba sakta hai jiskay paas device ho.</b> Asal system mein check-in login / OTP se hota hai.</li>
+      <li><b>Password bhool gaye to message gaya.</b> Koi recovery, koi backdoor nahi — AES-GCM ghalat password par hamesha fail hota hai.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Dead Man's Switch — Digital Wasiyat · Information Security Project<br>
+    Usman Akbar · 24MDBCS675 · UET Mardan · GitHub Pages par hosted web app (HTTPS) · Data sirf tumharay browser mein, server par kuch nahi
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="dms-core">
+'use strict';
+/* ============================================================
+   CORE LOGIC — Dead Man's Switch
+   Ye hissa sirf logic hai (UI nahi), taake isay Node mein
+   alag se test kiya ja sakay. Tests isi code ko chalatay hain.
+   ============================================================ */
+
+var DMS_ITERATIONS = 150000;              // PBKDF2 rounds
+var DMS_STORAGE_KEY = 'dms_vault_v1';     // localStorage key
+var DMS_LOG_KEY = 'dms_log_v1';
+var DMS_OWNER = 'Usman Akbar';
+
+/* ---- Base64 madadgar functions (bytes <-> text, storage ke liye) ---- */
+function bytesToBase64(bytes) {
+  var arr = new Uint8Array(bytes);
+  var bin = '';
+  for (var i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin);
+}
+function base64ToBytes(b64) {
+  var bin = atob(b64);
+  var arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+/* ---- Password se AES key banana (PBKDF2) ---- */
+async function deriveKey(password, saltBytes, iterations) {
+  var enc = new TextEncoder();
+  var baseKey = await crypto.subtle.importKey(
+    'raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: saltBytes, iterations: iterations, hash: 'SHA-256' },
+    baseKey,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']);
+}
+
+/* ---- Key se encrypt / decrypt (AES-GCM) ---- */
+async function encryptWithKey(key, plaintext) {
+  var iv = crypto.getRandomValues(new Uint8Array(12)); // har dafa naya IV
+  var ct = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(plaintext));
+  return { iv: bytesToBase64(iv), ciphertext: bytesToBase64(ct) };
+}
+async function decryptWithKey(key, ivB64, ciphertextB64) {
+  // Ghalat key ya badla hua ciphertext -> ye line error phenkti hai (auth tag fail).
+  var pt = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: base64ToBytes(ivB64) }, key, base64ToBytes(ciphertextB64));
+  return new TextDecoder().decode(pt);
+}
+
+/* ---- Poora encrypt: naya salt + key + ciphertext ---- */
+async function encryptSecret(password, plaintext) {
+  var salt = crypto.getRandomValues(new Uint8Array(16)); // har dafa naya salt
+  var key = await deriveKey(password, salt, DMS_ITERATIONS);
+  var enc = await encryptWithKey(key, plaintext);
+  return {
+    salt: bytesToBase64(salt),
+    iv: enc.iv,
+    ciphertext: enc.ciphertext,
+    iterations: DMS_ITERATIONS,
+    key: key // sirf memory ke liye — ye kabhi save nahi hoti
+  };
+}
+
+/* ---- Password se decrypt (ghalat password par error) ---- */
+async function decryptSecret(password, record) {
+  var key = await deriveKey(password, base64ToBytes(record.salt), record.iterations);
+  var message = await decryptWithKey(key, record.iv, record.ciphertext);
+  return { message: message, key: key };
+}
+
+/* ---- Vault record banana (yehi localStorage mein save hota hai) ---- */
+function createRecord(opts) {
+  return {
+    version: 1,
+    owner: DMS_OWNER,
+    trustedName: opts.trustedName,
+    trustedEmail: opts.trustedEmail || '',
+    intervalMs: opts.intervalMs,
+    intervalLabel: opts.intervalLabel,
+    createdAt: opts.now,
+    lastCheckIn: opts.now,
+    expiresAt: opts.now + opts.intervalMs,
+    salt: opts.encrypted.salt,
+    iv: opts.encrypted.iv,
+    ciphertext: opts.encrypted.ciphertext,
+    iterations: opts.encrypted.iterations
+    // Note: plain message aur key yahan NAHI hain.
+  };
+}
+
+/* ---- Check-in: timer dobara shuru ---- */
+function applyCheckIn(record, now) {
+  var next = {};
+  for (var k in record) next[k] = record[k];
+  next.lastCheckIn = now;
+  next.expiresAt = now + record.intervalMs;
+  return next;
+}
+
+/* ---- Haalat: active hai ya waqt khatam? ---- */
+function getStatus(record, now) {
+  var remainingMs = record.expiresAt - now;
+  var fractionLeft = record.intervalMs > 0 ? remainingMs / record.intervalMs : 0;
+  if (fractionLeft > 1) fractionLeft = 1;
+  if (fractionLeft < 0) fractionLeft = 0;
+  return {
+    state: remainingMs > 0 ? 'active' : 'expired',
+    remainingMs: remainingMs,
+    fractionLeft: fractionLeft
+  };
+}
+
+/* ---- Baqi waqt ko parhnay ke qabil banana ---- */
+function formatRemaining(ms) {
+  if (ms <= 0) return 'Waqt khatam';
+  var totalSec = Math.ceil(ms / 1000);
+  var days = Math.floor(totalSec / 86400);
+  var hours = Math.floor((totalSec % 86400) / 3600);
+  var mins = Math.floor((totalSec % 3600) / 60);
+  var secs = totalSec % 60;
+  if (days > 0) return days + ' din ' + hours + ' ghante ' + mins + ' minute';
+  if (hours > 0) return hours + ' ghante ' + mins + ' minute ' + secs + ' second';
+  var mm = String(mins).padStart(2, '0');
+  var ss = String(secs).padStart(2, '0');
+  return mm + ':' + ss;
+}
+
+/* ---- Email draft (server yehi bhejta; browser sirf tayyar karta hai) ---- */
+function buildEmailDraft(opts) {
+  var subject = 'Digital Wasiyat — ' + opts.ownerName + ' ka paigham';
+  var body =
+    'Assalam-o-Alaikum ' + opts.trustedName + ',\n\n' +
+    'Ye paigham ' + opts.ownerName + ' ne pehlay se tayyar karke rakha tha.\n' +
+    'Unhon ne apnay muqarrar waqt mein check-in nahi kiya, is liye Dead Man\'s Switch ne ye message aap ke liye khol diya hai.\n\n' +
+    '--- Message ---\n' + opts.message + '\n--- Message khatam ---\n\n' +
+    'Allah aap ko sabar de.\n' +
+    '(Ye draft browser demo mein tayyar hua hai; asal system mein server ye email khud bhejta hai.)';
+  var mailto = 'mailto:' + encodeURIComponent(opts.trustedEmail || '') +
+    '?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(body);
+  return { to: opts.trustedEmail || '', subject: subject, body: body, mailto: mailto };
+}
+
+/* ---- Setup ki jaanch ---- */
+function validateSetup(input) {
+  var errors = [];
+  if (!input.trustedName || input.trustedName.trim().length < 2)
+    errors.push('Trusted person ka naam likho (kam az kam 2 characters).');
+  if (input.trustedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.trustedEmail.trim()))
+    errors.push('Email theek nahi lag raha — dobara check karo, ya khaali chhor do.');
+  if (!input.message || input.message.trim().length < 5)
+    errors.push('Secret message likho (kam az kam 5 characters).');
+  if (!input.intervalMs || input.intervalMs <= 0)
+    errors.push('Check-in interval chuno.');
+  if (!input.password || input.password.length < 8)
+    errors.push('Password kam az kam 8 characters ka rakho.');
+  if (input.password !== input.confirm)
+    errors.push('Dono password ek jaisay nahi hain — dobara likho.');
+  return errors;
+}
+
+/* ---- Password ki taqat (simple andaza) ---- */
+function passwordStrength(pw) {
+  var score = 0;
+  if (pw.length >= 8) score++;
+  if (pw.length >= 12) score++;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+  if (/\d/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  var labels = ['Bohat kamzor', 'Kamzor', 'Theek hai', 'Mazboot', 'Bohat mazboot', 'Bohat mazboot'];
+  return { score: score, label: labels[score] };
+}
+</script>
+
+<script>
+'use strict';
+/* ============================================================
+   UI LOGIC — screen, buttons, countdown
+   ============================================================ */
+var record = null;        // localStorage se aya vault record
+var sessionKey = null;    // decryption key, SIRF memory mein (kabhi save nahi)
+var releasedMessage = null;
+var expiryHandled = false;
+var tickTimer = null;
+
+function $(id) { return document.getElementById(id); }
+
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function () { t.classList.remove('show'); }, 3400);
+}
+function showError(id, msg) {
+  var el = $(id);
+  if (msg) { el.textContent = msg; el.style.display = 'block'; }
+  else { el.textContent = ''; el.style.display = 'none'; }
+}
+function fmtTime(ts) {
+  return new Date(ts).toLocaleString('en-GB', {
+    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+}
+
+/* ---- Save / load ---- */
+function saveRecord() { localStorage.setItem(DMS_STORAGE_KEY, JSON.stringify(record)); }
+function loadRecord() {
+  try {
+    var raw = localStorage.getItem(DMS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+/* ---- Activity log (secret kabhi log nahi hota) ---- */
+function addLog(event) {
+  var log = [];
+  try { log = JSON.parse(localStorage.getItem(DMS_LOG_KEY) || '[]'); } catch (e) { log = []; }
+  log.unshift({ t: Date.now(), event: event });
+  if (log.length > 30) log = log.slice(0, 30);
+  localStorage.setItem(DMS_LOG_KEY, JSON.stringify(log));
+  renderLog();
+}
+function renderLog() {
+  var log = [];
+  try { log = JSON.parse(localStorage.getItem(DMS_LOG_KEY) || '[]'); } catch (e) { log = []; }
+  var html = log.length
+    ? log.map(function (item) {
+        return '<li><span class="t">' + fmtTime(item.t) + '</span><span>' + item.event + '</span></li>';
+      }).join('')
+    : '<li class="muted">Abhi koi activity nahi.</li>';
+  $('log-list').innerHTML = html;
+  $('log-list-expired').innerHTML = html;
+}
+
+/* ---- Screen chunna ---- */
+function showView(name) {
+  $('view-setup').classList.toggle('hidden', name !== 'setup');
+  $('view-active').classList.toggle('hidden', name !== 'active');
+  $('view-expired').classList.toggle('hidden', name !== 'expired');
+}
+
+function render() {
+  renderLog();
+  if (!record) { showView('setup'); stopTick(); return; }
+  var status = getStatus(record, Date.now());
+  if (status.state === 'expired') {
+    showView('expired');
+    stopTick();
+    handleExpiry();
+  } else {
+    showView('active');
+    renderActiveMeta();
+    startTick();
+    tick();
+  }
+}
+
+function renderActiveMeta() {
+  $('m-name').textContent = record.trustedName;
+  $('m-interval').textContent = record.intervalLabel;
+  $('m-last').textContent = fmtTime(record.lastCheckIn);
+  $('m-expiry').textContent = fmtTime(record.expiresAt);
+  var pill = $('m-autorelease');
+  if (sessionKey) {
+    pill.textContent = 'ON — page khula raha to message khud khulay ga';
+    pill.className = 'pill on';
+  } else {
+    pill.textContent = 'OFF — release ke liye password chahiye hoga';
+    pill.className = 'pill off';
+  }
+  $('cipher-panel').innerHTML =
+    '<b>trustedName:</b> ' + escapeHtml(record.trustedName) + '<br>' +
+    '<b>salt:</b> ' + record.salt + '<br>' +
+    '<b>iv:</b> ' + record.iv + '<br>' +
+    '<b>iterations:</b> ' + record.iterations + '<br>' +
+    '<b>ciphertext:</b> ' + record.ciphertext.slice(0, 90) + (record.ciphertext.length > 90 ? '…' : '');
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/* ---- Countdown ---- */
+var RING_C = 2 * Math.PI * 92; // ring ka ghaira (circumference)
+function startTick() {
+  if (tickTimer) return;
+  tickTimer = setInterval(tick, 250);
+}
+function stopTick() {
+  if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+}
+function tick() {
+  if (!record) return;
+  var status = getStatus(record, Date.now());
+  if (status.state === 'expired') { render(); return; }
+  $('countdown-text').textContent = formatRemaining(status.remainingMs);
+  var ring = $('ring');
+  ring.style.strokeDasharray = RING_C;
+  ring.style.strokeDashoffset = RING_C * (1 - status.fractionLeft);
+  ring.className.baseVal = 'ringfg' +
+    (status.fractionLeft <= 0.15 ? ' crit' : status.fractionLeft <= 0.35 ? ' warn' : '');
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+
+/* ---- Waqt khatam honay par ---- */
+async function handleExpiry() {
+  $('expired-sub').textContent =
+    'Timer khatam ho gaya hai aur check-in nahi hua, is liye secret message "' +
+    record.trustedName + '" ke liye khol diya gaya hai.';
+  if (!expiryHandled) {
+    expiryHandled = true;
+    addLog('⏰ Waqt khatam — check-in nahi hua, message release ki haalat mein gaya.');
+  }
+  if (releasedMessage !== null) { showReleased(); return; }
+  if (sessionKey) {
+    try {
+      releasedMessage = await decryptWithKey(sessionKey, record.iv, record.ciphertext);
+      addLog('🔓 Message auto-release ho gaya (session key memory mein thi).');
+      showReleased();
+      return;
+    } catch (e) { /* neechay password wala rasta */ }
+  }
+  $('release-open').classList.add('hidden');
+  $('release-locked').classList.remove('hidden');
+}
+function showReleased() {
+  $('release-locked').classList.add('hidden');
+  $('release-open').classList.remove('hidden');
+  $('released-message').textContent = releasedMessage;
+  var draft = buildEmailDraft({
+    trustedName: record.trustedName,
+    trustedEmail: record.trustedEmail,
+    message: releasedMessage,
+    ownerName: record.owner
+  });
+  $('email-draft').value =
+    'To: ' + (draft.to || '(email nahi diya gaya)') + '\n' +
+    'Subject: ' + draft.subject + '\n\n' + draft.body;
+  $('btn-mailto').href = draft.mailto;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+
+/* Password strength meter */
+$('in-password').addEventListener('input', function () {
+  var s = passwordStrength(this.value);
+  var bar = $('strength-bar');
+  bar.style.width = (s.score / 5 * 100) + '%';
+  bar.style.background = s.score <= 1 ? 'var(--red)' : s.score <= 2 ? 'var(--amber)' : 'var(--green)';
+  $('strength-text').textContent = this.value ? 'Password ki taqat: ' + s.label : 'Password ki taqat yahan nazar aye gi.';
+});
+
+/* Demo data */
+$('btn-demo-data').addEventListener('click', function () {
+  $('in-name').value = 'Amir Muhammad';
+  $('in-email').value = 'amir@example.com';
+  $('in-message').value =
+    'Amir, agar tum ye parh rahay ho to matlab main waqt par check-in nahi kar saka. ' +
+    'Meri university ki files mere laptop ke "UET" folder mein hain, woh ghar walon ko de dena. ' +
+    'Aur mamo ko kehna ke IK Mobile ka kaam taqreeban tayyar hai. Apna khayal rakhna. — Usman';
+  toast('Demo data bhar diya. Ab apna password likho aur switch ON karo.');
+});
+
+/* Switch banana */
+$('btn-create').addEventListener('click', async function () {
+  var intervalSelect = $('in-interval');
+  var input = {
+    trustedName: $('in-name').value.trim(),
+    trustedEmail: $('in-email').value.trim(),
+    message: $('in-message').value,
+    intervalMs: Number(intervalSelect.value),
+    intervalLabel: intervalSelect.options[intervalSelect.selectedIndex].text,
+    password: $('in-password').value,
+    confirm: $('in-confirm').value
+  };
+  var errors = validateSetup(input);
+  if (errors.length) { showError('setup-error', errors.join(' ')); return; }
+  showError('setup-error', '');
+  this.disabled = true;
+  this.textContent = 'Encrypt ho raha hai…';
+  try {
+    var encrypted = await encryptSecret(input.password, input.message);
+    record = createRecord({
+      trustedName: input.trustedName,
+      trustedEmail: input.trustedEmail,
+      intervalMs: input.intervalMs,
+      intervalLabel: input.intervalLabel,
+      encrypted: encrypted,
+      now: Date.now()
+    });
+    sessionKey = encrypted.key;      // sirf memory mein
+    releasedMessage = null;
+    expiryHandled = false;
+    saveRecord();
+    addLog('🟢 Switch ON hua — trusted person: ' + record.trustedName + ', interval: ' + record.intervalLabel + '.');
+    $('in-password').value = ''; $('in-confirm').value = ''; $('in-message').value = '';
+    toast('Switch ON ho gaya! Message encrypt karke save kar diya.');
+    render();
+  } catch (e) {
+    showError('setup-error', 'Encryption mein masla aya: ' + e.message);
+  } finally {
+    this.disabled = false;
+    this.textContent = '🔒 Encrypt karke switch ON karo';
+  }
+});
+
+/* Check-in */
+$('btn-checkin').addEventListener('click', function () {
+  record = applyCheckIn(record, Date.now());
+  saveRecord();
+  addLog('✅ Check-in hua — "Main theek hoon". Timer dobara shuru.');
+  renderActiveMeta();
+  tick();
+  toast('Check-in ho gaya! Timer dobara poora interval se shuru.');
+});
+
+/* Session lock (key memory se saaf) */
+$('btn-lock-session').addEventListener('click', function () {
+  sessionKey = null;
+  renderActiveMeta();
+  addLog('🔒 Session lock hua — key memory se saaf kar di gayi.');
+  toast('Session lock ho gaya. Ab auto-release OFF hai; release ke liye password chahiye hoga.');
+});
+
+/* Secret dekho / edit — password lazmi */
+$('btn-show-secret').addEventListener('click', function () {
+  $('panel-delete').classList.add('hidden');
+  $('panel-secret').classList.toggle('hidden');
+  $('pw-view').focus();
+});
+$('btn-cancel-view').addEventListener('click', function () {
+  $('panel-secret').classList.add('hidden');
+  $('edit-box').classList.add('hidden');
+  $('pw-view').value = ''; $('edit-message').value = '';
+  showError('view-error', '');
+});
+$('btn-unlock-view').addEventListener('click', async function () {
+  var pw = $('pw-view').value;
+  try {
+    var result = await decryptSecret(pw, record);
+    sessionKey = result.key;
+    showError('view-error', '');
+    $('edit-message').value = result.message;
+    $('edit-name').value = record.trustedName;
+    $('edit-email').value = record.trustedEmail;
+    $('edit-interval').value = String(record.intervalMs);
+    $('edit-box').classList.remove('hidden');
+    renderActiveMeta();
+    addLog('🔑 Password sahi — secret decrypt karke dikhaya gaya.');
+    toast('Password sahi hai. Message decrypt ho gaya.');
+  } catch (e) {
+    $('edit-box').classList.add('hidden');
+    showError('view-error', '❌ Ghalat password — message decrypt nahi hua. AES-GCM ne mana kar diya hai, yehi asal security hai.');
+    addLog('⛔ Ghalat password se secret dekhnay ki koshish — decryption fail.');
+  }
+});
+$('btn-save-edit').addEventListener('click', async function () {
+  var newMessage = $('edit-message').value;
+  if (newMessage.trim().length < 5) {
+    showError('view-error', 'Message kam az kam 5 characters ka rakho.');
+    return;
+  }
+  var enc = await encryptWithKey(sessionKey, newMessage); // naya IV, wohi key
+  record.iv = enc.iv;
+  record.ciphertext = enc.ciphertext;
+  record.trustedName = $('edit-name').value.trim() || record.trustedName;
+  record.trustedEmail = $('edit-email').value.trim();
+  var newInterval = Number($('edit-interval').value);
+  if (newInterval !== record.intervalMs) {
+    record.intervalMs = newInterval;
+    record.intervalLabel = $('edit-interval').options[$('edit-interval').selectedIndex].text;
+    record = applyCheckIn(record, Date.now()); // interval badla to timer abhi se
+  }
+  saveRecord();
+  showError('view-error', '');
+  var ok = $('edit-ok');
+  ok.textContent = '✅ Save ho gaya — message dobara encrypt karke ciphertext update kar diya.';
+  ok.style.display = 'block';
+  addLog('✏️ Secret edit hua aur dobara encrypt karke save hua.');
+  renderActiveMeta();
+  tick();
+});
+
+/* Delete — password lazmi */
+$('btn-show-delete').addEventListener('click', function () {
+  $('panel-secret').classList.add('hidden');
+  $('panel-delete').classList.toggle('hidden');
+  $('pw-delete').focus();
+});
+$('btn-cancel-delete').addEventListener('click', function () {
+  $('panel-delete').classList.add('hidden');
+  $('pw-delete').value = '';
+  showError('delete-error', '');
+});
+$('btn-confirm-delete').addEventListener('click', async function () {
+  try {
+    await decryptSecret($('pw-delete').value, record); // sirf password check
+  } catch (e) {
+    showError('delete-error', '❌ Ghalat password — vault delete nahi hua.');
+    addLog('⛔ Ghalat password se delete ki koshish — fail.');
+    return;
+  }
+  wipeVault('🗑️ Vault password ke saath delete kar diya gaya.');
+  toast('Vault delete ho gaya.');
+});
+function wipeVault(logMsg) {
+  localStorage.removeItem(DMS_STORAGE_KEY);
+  record = null;
+  sessionKey = null;
+  releasedMessage = null;
+  expiryHandled = false;
+  addLog(logMsg);
+  render();
+}
+
+/* Expired screen: password se release */
+$('btn-release').addEventListener('click', async function () {
+  try {
+    var result = await decryptSecret($('pw-release').value, record);
+    sessionKey = result.key;
+    releasedMessage = result.message;
+    showError('release-error', '');
+    addLog('🔓 Password se message release hua (page dobara khula tha).');
+    showReleased();
+  } catch (e) {
+    showError('release-error', '❌ Ghalat password — message decrypt nahi hua.');
+    addLog('⛔ Ghalat password se release ki koshish — fail.');
+  }
+});
+
+/* Email draft copy */
+$('btn-copy-draft').addEventListener('click', async function () {
+  var text = $('email-draft').value;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Email draft copy ho gaya!');
+  } catch (e) {
+    $('email-draft').select();
+    document.execCommand('copy');
+    toast('Email draft copy ho gaya!');
+  }
+});
+
+/* Owner wapas aa gaya — dobara active */
+$('btn-rearm').addEventListener('click', async function () {
+  try {
+    var result = await decryptSecret($('pw-rearm').value, record);
+    sessionKey = result.key;
+    releasedMessage = null;
+    expiryHandled = false;
+    record = applyCheckIn(record, Date.now());
+    saveRecord();
+    showError('rearm-error', '');
+    addLog('✅ Owner wapas aa gaya — password ke saath switch dobara active hua.');
+    toast('Khush aamdeed! Switch dobara active hai, timer shuru.');
+    render();
+  } catch (e) {
+    showError('rearm-error', '❌ Ghalat password — switch dobara active nahi hua.');
+    addLog('⛔ Ghalat password se dobara active karnay ki koshish — fail.');
+  }
+});
+
+/* Expired screen se sab delete (password ke baghair — waqt pehlay hi khatam hai,
+   ye sirf demo saaf karnay ke liye hai) */
+$('btn-wipe-expired').addEventListener('click', function () {
+  if (confirm('Pakka? Vault aur message hamesha ke liye delete ho jaye ga.')) {
+    wipeVault('🗑️ Expired vault saaf karke naya switch bananay ki tayyari.');
+    toast('Sab saaf ho gaya. Ab naya switch banao.');
+  }
+});
+
+/* ---- Shuru ---- */
+record = loadRecord();
+render();
+</script>
+</body>
+</html>
