@@ -389,6 +389,22 @@
     </div>
   </section>
 
+
+  <section class="card" id="server-settings" style="margin-top:18px">
+    <h2>☁️ Server Settings — page band honay par bhi email (Cloudflare Worker)</h2>
+    <p class="muted small" style="line-height:1.7"><b>Asal hal yehi hai:</b> server par switch save ho to page band ho, mobile band ho, banda jawab na de — server ka cron waqt khatam honay par khud email bhej deta hai. Pehlay <code>server/README_RomanUrdu.md</code> parh kar Cloudflare par free Worker deploy karo, phir us ka URL yahan daalo. URL na ho to purana <b>page-open mode</b> chalega (email sirf page khula honay par).</p>
+    <label for="cfg-worker-url">Worker URL</label>
+    <input id="cfg-worker-url" type="url" placeholder="https://dead-mans-switch.TUMHARA-SUBDOMAIN.workers.dev" autocomplete="off">
+    <div class="error" id="srv-error"></div><div class="ok" id="srv-ok"></div>
+    <div class="btnrow">
+      <button class="ghost" id="btn-save-server" type="button">💾 Server URL save karo</button>
+      <button class="amberbtn" id="btn-server-status" type="button">☁️ Server status check karo</button>
+      <button class="danger" id="btn-clear-server" type="button">Server URL delete karo</button>
+    </div>
+    <p class="small muted" id="server-status-text" style="line-height:1.7">Server status: abhi check nahi hua.</p>
+    <p class="small muted" style="line-height:1.7">⚠️ Server par message <b>AES-GCM encrypted</b> save hota hai (server secret key se), plain nahi. Expiry par server decrypt karke email bhejta hai. Check-in token sirf isi browser mein rehta hai; server par us ka hash hai.</p>
+  </section>
+
   <section class="card" id="email-settings" style="margin-top:18px">
     <h2>✉️ Email Settings — asal email bhejna (EmailJS)</h2>
     <p class="muted small" style="line-height:1.7">Browser akela email nahi bhej sakta, is liye <b>EmailJS</b> service istemal hoti hai. Neeche apni EmailJS maloomat daalo — ye sirf isi browser ke localStorage mein save hongi. Waqt khatam honay par message <b>khud email ho jaye ga</b> trusted person ko. Settings na hon to purana mailto draft milega.</p>
@@ -421,7 +437,7 @@
   <div class="honest">
     <h3>⚠️ Imandaarana hadood (honest limits) — sir ko ye zaroor batana</h3>
     <ul>
-      <li><b>Email EmailJS se asal mein jata hai</b> — lekin sirf tab jab tum ne apni EmailJS settings daali hon aur waqt khatam honay par ye page khula ho. Settings na hon to sirf mailto draft milega. Email gaya ya fail hua, status log mein sach likha jata hai.</li>
+      <li><b>Server mode mein page band honay par bhi email jata hai</b> — Cloudflare Worker + cron expiry check karke khud bhejta hai. Server URL save na ho to page-open mode hai: email sirf page khula honay par jayega.</li>
       <li><b>Auto-release tab hota hai jab page khula ho</b> aur session key memory mein ho. Page band karke dobara kholo to release ke liye password chahiye hoga. Asal system mein server key rakhta hai, is liye ye masla nahi hota.</li>
       <li><b>Website online hai, lekin data isi browser ke localStorage mein hai.</b> Server par kuch save nahi hota. Browser data clear karo ya doosra device/browser kholo to vault nahi milega.</li>
       <li><b>Check-in button wohi daba sakta hai jiskay paas device ho.</b> Asal system mein check-in login / OTP se hota hai.</li>
@@ -431,7 +447,7 @@
 
   <footer>
     Dead Man's Switch — Digital Wasiyat · Information Security Project<br>
-    Usman Akbar · 24MDBCS675 · UET Mardan · GitHub Pages par hosted web app (HTTPS) · Data sirf tumharay browser mein, server par kuch nahi
+    Usman Akbar · 24MDBCS675 · UET Mardan · GitHub Pages par hosted web app (HTTPS) · Server mode mein encrypted message Cloudflare par, warna sirf browser mein
   </footer>
 </div>
 
@@ -886,6 +902,7 @@ $('btn-create').addEventListener('click', async function () {
     expiryHandled = false;
     expiryEmailAttempted = false;
     saveRecord();
+    try{ await syncSetupToServer(input); }catch(se){ addLog('⚠️ Server sync fail: '+se.message+' — page-open mode chalega.'); toast('Server sync fail hua — status dekho.'); }
     addLog('🟢 Switch ON hua — trusted person: ' + record.trustedName + ', interval: ' + record.intervalLabel + '.');
     $('in-password').value = ''; $('in-confirm').value = ''; $('in-message').value = '';
     toast('Switch ON ho gaya! Message encrypt karke save kar diya.');
@@ -899,10 +916,11 @@ $('btn-create').addEventListener('click', async function () {
 });
 
 /* Check-in */
-$('btn-checkin').addEventListener('click', function () {
+$('btn-checkin').addEventListener('click', async function () {
   record = applyCheckIn(record, Date.now());
   saveRecord();
   addLog('✅ Check-in hua — "Main theek hoon". Timer dobara shuru.');
+  try{ await syncCheckinToServer(); }catch(se){ addLog('⚠️ Server check-in fail: '+se.message); toast('Server check-in fail — internet/URL check karo.'); }
   renderActiveMeta();
   tick();
   toast('Check-in ho gaya! Timer dobara poora interval se shuru.');
@@ -1156,9 +1174,72 @@ $('btn-test-email').addEventListener('click', async function () {
   this.disabled = false; this.textContent = '✉️ Test Email bhejo';
 });
 
+
+/* ---- Server (Cloudflare Worker) sync ---- */
+var DMS_SERVER_KEY='dms_server_v1';
+function loadServerCfg(){ try{return JSON.parse(localStorage.getItem(DMS_SERVER_KEY)||'null');}catch(e){return null;} }
+function saveServerCfg(c){ localStorage.setItem(DMS_SERVER_KEY,JSON.stringify(c)); }
+function serverUrl(){ var c=loadServerCfg(); return c&&c.url?c.url.replace(/\/+$/,''):''; }
+function ensureServerIdentity(){
+  var c=loadServerCfg()||{};
+  if(!c.id) c.id='dms-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+  if(!c.token) c.token=(crypto.randomUUID?crypto.randomUUID():'tok-'+Date.now())+(crypto.randomUUID?crypto.randomUUID():'');
+  saveServerCfg(c); return c;
+}
+async function serverFetch(path,opts){
+  var base=serverUrl(); if(!base) throw new Error('Server URL save nahi hai');
+  var r=await fetch(base+path,opts||{});
+  var j=await r.json().catch(function(){return {};});
+  if(!r.ok||j.ok===false) throw new Error(j.error||('Server HTTP '+r.status));
+  return j;
+}
+async function syncSetupToServer(input){
+  if(!serverUrl()) return null;
+  var c=ensureServerIdentity();
+  var j=await serverFetch('/setup',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({id:c.id,token:c.token,trustedName:input.trustedName,trustedEmail:input.trustedEmail,
+      ownerName:DMS_OWNER,message:input.message,intervalMs:input.intervalMs})});
+  $('server-status-text').textContent='Server status: switch server par save hai. Aakhri check-in '+fmtTime(j.lastCheckIn)+', deadline '+fmtTime(j.expiresAt)+'. Page band ho tab bhi cron email bhejega.';
+  addLog('☁️ Switch server par bhi save hua — page band honay par bhi email jayega.');
+  return j;
+}
+async function syncCheckinToServer(){
+  if(!serverUrl()) return null;
+  var c=ensureServerIdentity();
+  var j=await serverFetch('/checkin',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({id:c.id,token:c.token})});
+  $('server-status-text').textContent='Server status: check-in server tak pohanch gaya. Deadline ab '+fmtTime(j.expiresAt)+' hai.';
+  return j;
+}
+async function refreshServerStatus(){
+  if(!serverUrl()){ $('server-status-text').textContent='Server status: URL save nahi — page-open mode chal raha hai.'; return; }
+  var c=ensureServerIdentity();
+  try{
+    var j=await serverFetch('/status?id='+encodeURIComponent(c.id));
+    $('server-status-text').textContent='Server status: '+j.state+' | Aakhri check-in '+fmtTime(j.lastCheckIn)+' | Deadline '+fmtTime(j.expiresAt)+(j.sentAt?' | Email gaya '+fmtTime(j.sentAt):'');
+  }catch(e){
+    $('server-status-text').textContent='Server status: abhi server par switch nahi mila ('+e.message+'). Naya switch banao to server par save ho jayega.';
+  }
+}
+$('btn-save-server').addEventListener('click',async function(){
+  var url=$('cfg-worker-url').value.trim().replace(/\/+$/,'');
+  if(!/^https:\/\//.test(url)){ showError('srv-error','Worker URL https:// se shuru hona chahiye.'); return; }
+  showError('srv-error','');
+  var c=loadServerCfg()||{}; c.url=url; saveServerCfg(c); ensureServerIdentity();
+  try{ await serverFetch('/health'); var ok=$('srv-ok'); ok.textContent='✅ Server chal raha hai aur URL save ho gaya. Ab naya switch banao — woh server par bhi save hoga.'; ok.style.display='block'; }
+  catch(e){ showError('srv-error','Server se jawab nahi aya: '+e.message+' — URL check karo, Worker deploy hua hai?'); }
+  refreshServerStatus();
+});
+$('btn-server-status').addEventListener('click',refreshServerStatus);
+$('btn-clear-server').addEventListener('click',function(){
+  var c=loadServerCfg()||{}; delete c.url; saveServerCfg(c); $('cfg-worker-url').value='';
+  $('server-status-text').textContent='Server status: URL delete — ab page-open mode hai.';
+});
+
 /* ---- Shuru ---- */
 record = loadRecord();
 fillEmailConfig();
+(function(){ var c=loadServerCfg(); if(c&&c.url) $('cfg-worker-url').value=c.url; refreshServerStatus(); })();
 render();
 </script>
 </body>
